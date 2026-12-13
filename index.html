@@ -5842,7 +5842,7 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <!-- ========================================== -->
-<!-- 0x0 ARCHIVE: 脈絡ゼロの隠し音声トリガーモジュール (utau / cola) -->
+<!-- 0x0 ARCHIVE: 脈絡ゼロの隠し音声トリガーモジュール (utau + ウィンドウ内再生ボタン) -->
 <!-- ========================================== -->
 <script>
 (function() {
@@ -5863,26 +5863,23 @@ window.addEventListener('DOMContentLoaded', () => {
         return 'en';
     }
 
-    function playRandomSecretTrack(triggerWord) {
+    function openSecretTrackWindow(triggerWord) {
         if (secretAudio) {
             secretAudio.pause();
             secretAudio.currentTime = 0;
         }
 
-        // 漢字ファイル名のURLエンコード対策を施して「本体.wav」を確実に再生
+        // 漢字ファイル名のURLエンコード対策を施してオーディオオブジェクトを準備
         secretAudio = new Audio('./' + encodeURIComponent('本体.wav'));
-        secretAudio.play().catch((err) => {
-            console.log('Audio playback blocked:', err);
-        });
 
         const old = document.getElementById('random-secret-audio-popup');
         if (old) old.remove();
 
         const lang = readSiteLang();
         const msgs = {
-            kr: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : 「……아니, 왜 하필 '${triggerWord}'를 쳐서 버튼도 없는 본체(ORIGINAL) 비밀 음성 파일을 찾아내시는 겁니까??\n맥락이 전혀 없잖아요 ㅡㅡ 아무튼 기왕 들으신 거 조용히 감상하고 가세요. 사양입니다.」`,
-            jp: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : 「……いや、なんでよりによって '${triggerWord}' なんて打ってボタンすら無い本体（ORIGINAL）の隠し音声を見つけてるんですか？？\n脈絡ゼロじゃないですか ㅡㅡ まあせっかく聴いたなら静かに鑑賞していってください。仕様です。」`,
-            en: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : "...Seriously, why of all words did you type '${triggerWord}' and uncover ORIGINAL’s buttonless secret audio file??\nZero context whatsoever ㅡㅡ Well, since you triggered it, listen quietly. By design."`
+            kr: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : 「……아니, 왜 하필 '${triggerWord}'를 쳐서 버튼도 없는 본체(ORIGINAL) 비밀 음성 파일을 찾아내시는 겁니까??\n맥락이 전혀 없잖아요 ㅡㅡ 아무튼 기왕 찾으신 거 조용히 들어보시든가. 사양입니다.」`,
+            jp: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : 「……いや、なんでよりによって '${triggerWord}' なんて打ってボタンすら無い本体（ORIGINAL）の隠し音声を見つけてるんですか？？\n脈絡ゼロじゃないですか ㅡㅡ まあせっかく見つけたなら静かに聴いてみてください。仕様です。」`,
+            en: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : "...Seriously, why of all words did you type '${triggerWord}' and uncover ORIGINAL’s buttonless secret audio file??\nZero context whatsoever ㅡㅡ Well, since you found it, go ahead and listen quietly. By design."`
         };
 
         const popup = document.createElement('div');
@@ -5910,8 +5907,49 @@ window.addEventListener('DOMContentLoaded', () => {
 
         const body = document.createElement('div');
         body.style.cssText = 'padding:18px 16px; font-size:13px; line-height:1.65; white-space:pre-line;';
-        body.textContent = msgs[lang] || msgs.jp;
 
+        const textBlock = document.createElement('div');
+        textBlock.style.cssText = 'margin-bottom: 14px;';
+        textBlock.textContent = msgs[lang] || msgs.jp;
+
+        const playBtn = document.createElement('button');
+        playBtn.id = 'secret-play-toggle-btn';
+        playBtn.textContent = '▶ PLAY // 本体.wav';
+        playBtn.style.cssText = `
+            background: #0f172a;
+            border: 1px solid #38bdf8;
+            color: #7dd3fc;
+            padding: 6px 14px;
+            font-family: monospace;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        `;
+
+        playBtn.addEventListener('click', () => {
+            if (!secretAudio) return;
+            if (secretAudio.paused) {
+                secretAudio.play().catch((err) => console.log('Audio error:', err));
+                playBtn.textContent = '■ STOP // 本体.wav';
+                playBtn.style.borderColor = '#f43f5e';
+                playBtn.style.color = '#fda4af';
+            } else {
+                secretAudio.pause();
+                secretAudio.currentTime = 0;
+                playBtn.textContent = '▶ PLAY // 本体.wav';
+                playBtn.style.borderColor = '#38bdf8';
+                playBtn.style.color = '#7dd3fc';
+            }
+        });
+
+        secretAudio.onended = () => {
+            playBtn.textContent = '▶ PLAY // 本体.wav';
+            playBtn.style.borderColor = '#38bdf8';
+            playBtn.style.color = '#7dd3fc';
+        };
+
+        body.appendChild(textBlock);
+        body.appendChild(playBtn);
         popup.appendChild(header);
         popup.appendChild(body);
         document.body.appendChild(popup);
@@ -5945,18 +5983,14 @@ window.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 脈絡のないトリガーワード検知 ('utau', 'cola')
-    const triggers = ['utau', 'cola'];
+    // 脈絡のないトリガーワード検知 ('utau')
     document.addEventListener('keydown', (e) => {
         if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
         randomVoiceBuffer = (randomVoiceBuffer + e.key.toLowerCase()).slice(-10);
 
-        for (const word of triggers) {
-            if (randomVoiceBuffer.endsWith(word)) {
-                randomVoiceBuffer = '';
-                playRandomSecretTrack(word);
-                break;
-            }
+        if (randomVoiceBuffer.endsWith('utau')) {
+            randomVoiceBuffer = '';
+            openSecretTrackWindow('utau');
         }
     });
 })();
