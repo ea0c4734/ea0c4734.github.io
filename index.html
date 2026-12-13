@@ -5944,7 +5944,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     // 脈絡のないトリガーワード検知 ('utau')
-    const triggers = ['cola', 'can', 'nya'];
+    const triggers = ['utau'];
     document.addEventListener('keydown', (e) => {
         if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
         randomVoiceBuffer = (randomVoiceBuffer + e.key.toLowerCase()).slice(-10);
