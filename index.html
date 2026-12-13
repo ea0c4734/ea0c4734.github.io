@@ -5841,6 +5841,125 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+<!-- ========================================== -->
+<!-- 0x0 ARCHIVE: 脈絡ゼロの隠し音声トリガーモジュール (cola / can) -->
+<!-- ========================================== -->
+<script>
+(function() {
+    let randomVoiceBuffer = '';
+    let topZ = 999999;
+    let secretAudio = null;
+
+    // 現在のサイト言語を取得（読み取り専用）
+    function readSiteLang() {
+        if (typeof getActiveLang === 'function') return getActiveLang();
+        const s = (sessionStorage.getItem('savedLang') || localStorage.getItem('savedLang') || document.documentElement.lang || '').toLowerCase();
+        if (s.includes('kr') || s.includes('ko')) return 'kr';
+        if (s.includes('en')) return 'en';
+        if (s.includes('jp') || s.includes('ja')) return 'jp';
+        const txt = document.body.innerText || '';
+        if (/[가-힣]/.test(txt)) return 'kr';
+        if (/[ぁ-んァ-ン]/.test(txt)) return 'jp';
+        return 'en';
+    }
+
+    function playRandomSecretTrack(triggerWord) {
+        if (secretAudio) {
+            secretAudio.pause();
+            secretAudio.currentTime = 0;
+        }
+
+        // ボタンも存在しない隠しファイル「本体.wav」を唐突に再生
+        secretAudio = new Audio('./本体.wav');
+        secretAudio.play().catch(() => {});
+
+        const old = document.getElementById('random-secret-audio-popup');
+        if (old) old.remove();
+
+        const lang = readSiteLang();
+        const msgs = {
+            kr: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : 「……아니, 왜 하필 '${triggerWord}'를 쳐서 버튼도 없는 본체(ORIGINAL) 비밀 음성 파일을 찾아내시는 겁니까??\n맥락이 전혀 없잖아요 ㅡㅡ 아무튼 기왕 들으신 거 조용히 감상하고 가세요. 사양입니다.」`,
+            jp: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : 「……いや、なんでよりによって '${triggerWord}' なんて打ってボタンすら無い本体（ORIGINAL）の隠し音声を見つけてるんですか？？\n脈絡ゼロじゃないですか ㅡㅡ まあせっかく聴いたなら静かに鑑賞していってください。仕様です。」`,
+            en: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : "...Seriously, why of all words did you type '${triggerWord}' and uncover ORIGINAL’s buttonless secret audio file??\nZero context whatsoever ㅡㅡ Well, since you triggered it, listen quietly. By design."`
+        };
+
+        const popup = document.createElement('div');
+        popup.id = 'random-secret-audio-popup';
+        popup.style.cssText = `
+            position: fixed;
+            top: 35%;
+            left: 34%;
+            width: 465px;
+            background: #0d0e17;
+            border: 1px solid #38bdf8;
+            box-shadow: 0 12px 32px rgba(56, 189, 248, 0.25);
+            color: #e0f2fe;
+            font-family: monospace;
+            z-index: ${++topZ};
+            user-select: none;
+        `;
+
+        const header = document.createElement('div');
+        header.style.cssText = 'background:#0c1d2b; border-bottom:1px solid #38bdf8; padding:6px 10px; font-size:12px; color:#7dd3fc; display:flex; justify-content:space-between; align-items:center; cursor:grab;';
+        header.innerHTML = `
+            <span>🎵 RANDOM_LEAK // 本体.wav</span>
+            <button id="close-rand-audio-btn" style="background:transparent; border:1px solid #38bdf8; color:#e0f2fe; cursor:pointer; padding:1px 6px; font-family:monospace;">X</button>
+        `;
+
+        const body = document.createElement('div');
+        body.style.cssText = 'padding:18px 16px; font-size:13px; line-height:1.65; white-space:pre-line;';
+        body.textContent = msgs[lang] || msgs.jp;
+
+        popup.appendChild(header);
+        popup.appendChild(body);
+        document.body.appendChild(popup);
+
+        // ウィンドウのドラッグ移動処理
+        let dragging = false, offX = 0, offY = 0;
+        popup.addEventListener('mousedown', () => { popup.style.zIndex = ++topZ; });
+        header.addEventListener('mousedown', (e) => {
+            if (e.target.id === 'close-rand-audio-btn') return;
+            dragging = true;
+            const r = popup.getBoundingClientRect();
+            offX = e.clientX - r.left;
+            offY = e.clientY - r.top;
+            header.style.cursor = 'grabbing';
+        });
+        document.addEventListener('mousemove', (e) => {
+            if (!dragging) return;
+            popup.style.left = (e.clientX - offX) + 'px';
+            popup.style.top = (e.clientY - offY) + 'px';
+        });
+        document.addEventListener('mouseup', () => {
+            if (dragging) { dragging = false; header.style.cursor = 'grab'; }
+        });
+
+        document.getElementById('close-rand-audio-btn').addEventListener('click', () => {
+            if (secretAudio) {
+                secretAudio.pause();
+                secretAudio.currentTime = 0;
+            }
+            popup.remove();
+        });
+    }
+
+    // 脈絡のないトリガーワード検知 ('utau')
+    const triggers = ['cola', 'can', 'nya'];
+    document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        randomVoiceBuffer = (randomVoiceBuffer + e.key.toLowerCase()).slice(-10);
+
+        for (const word of triggers) {
+            if (randomVoiceBuffer.endsWith(word)) {
+                randomVoiceBuffer = '';
+                playRandomSecretTrack(word);
+                break;
+            }
+        }
+    });
+})();
+</script>
+
 
 </body>
 </html>
