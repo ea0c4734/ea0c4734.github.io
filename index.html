@@ -5842,7 +5842,7 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <!-- ========================================== -->
-<!-- 0x0 ARCHIVE: 脈絡ゼロの隠し音声トリガーモジュール (cola / can) -->
+<!-- 0x0 ARCHIVE: 脈絡ゼロの隠し音声トリガーモジュール (utau / cola) -->
 <!-- ========================================== -->
 <script>
 (function() {
@@ -5869,9 +5869,11 @@ window.addEventListener('DOMContentLoaded', () => {
             secretAudio.currentTime = 0;
         }
 
-        // ボタンも存在しない隠しファイル「本体.wav」を唐突に再生
-        secretAudio = new Audio('./本体.wav');
-        secretAudio.play().catch(() => {});
+        // 漢字ファイル名のURLエンコード対策を施して「本体.wav」を確実に再生
+        secretAudio = new Audio('./' + encodeURIComponent('本体.wav'));
+        secretAudio.play().catch((err) => {
+            console.log('Audio playback blocked:', err);
+        });
 
         const old = document.getElementById('random-secret-audio-popup');
         if (old) old.remove();
@@ -5943,8 +5945,8 @@ window.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 脈絡のないトリガーワード検知 ('utau')
-    const triggers = ['utau'];
+    // 脈絡のないトリガーワード検知 ('utau', 'cola')
+    const triggers = ['utau', 'cola'];
     document.addEventListener('keydown', (e) => {
         if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
         randomVoiceBuffer = (randomVoiceBuffer + e.key.toLowerCase()).slice(-10);
