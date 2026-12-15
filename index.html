@@ -46,6 +46,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>0x0 | Archive</title>
@@ -1497,9 +1498,12 @@ const secretCommands = {
 };
 
 document.addEventListener('keydown', (e) => {
-  if (e.key.length === 1) {
-    const L = getActiveLang();
-    keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-15);
+const ch = e.code.startsWith('Key') ? e.code.slice(3).toLowerCase()
+         : e.code.startsWith('Digit') ? e.code.slice(5)
+         : e.key.length === 1 ? e.key.toLowerCase() : '';
+if (ch) {
+  const L = getActiveLang();
+  keyBuffer = (keyBuffer + ch).slice(-15);
 
     if (keyBuffer.endsWith("true")) {
       trueCount++;
@@ -1507,6 +1511,42 @@ document.addEventListener('keydown', (e) => {
       keyBuffer = "";
       return;
     }
+// 1) resign
+if (keyBuffer.endsWith("resign")) {
+  window.resignCount = (window.resignCount || 0) + 1;
+  keyBuffer = "";
+  if (window.resignCount === 1) {
+    const m1 = L === 'kr' ? '【0x1】 : 「저, 저기…… 조심스럽게 사직서 한 장만 제출해 봐도 될까요……?」\n【0x0】 : 「……서류가 누락되었습니다. 반려 처리하겠습니다.」'
+      : L === 'en' ? '【0x1】 : "U-um... Could I quietly submit a resignation letter...?"\n【0x0】 : "...Missing signature. Rejected."'
+      : '【0x1】 : 「あ、あの……そっと退職届を一枚提出してもよろしいでしょうか……？」\n【0x0】 : 「……書類に不備があります。却下します。」';
+    spawnSinglePopup('RESIGN_REQ_01.doc', m1, '#9d8ec7');
+  } else if (window.resignCount === 2) {
+    const m2 = L === 'kr' ? '【0x1】 : 「이번엔 양식 다 채워서 가져왔습니다!! 퇴사하겠습니다!!」\n【0x0】 : 「……서랍이 꽉 차서 수리가 불가능합니다. 자리로 돌아가십시오.」'
+      : L === 'en' ? '【0x1】 : "I filled out every single box this time!! I quit!!"\n【0x0】 : "...The drawer is full. Please return to your desk."'
+      : '【0x1】 : 「今度は書式全部埋めてきました！！退職します！！」\n【0x0】 : 「……引き出しがいっぱいで受理できません。席にお戻りください。」';
+    spawnSinglePopup('RESIGN_REQ_02.doc', m2, '#9d8ec7');
+  } else {
+    const m3 = L === 'kr'
+      ? '【SYSTEM_0x0】 : 「경고: 개체 0x1의 퇴사 프로토콜이 영구 잠금 처리되었습니다.」\n【0x0】 : 「……사직서는 파쇄기에 넣어두었습니다. 자, 커피 타 왔으니 마저 아카이브 보수하죠.」\n【카케라】 : 「……도망칠 수 있을 거라 생각했습니까. 이곳의 기록에 발을 들인 이상, 끝까지 남으십시오.」\n【0x1】 : 「우에엥, 이 회사 블랙기업이에요……!!」'
+      : L === 'en'
+      ? '【SYSTEM_0x0】 : "WARNING: Entity 0x1\'s resignation protocol has been permanently locked."\n【0x0】 : "...I have put the resignation letter into the shredder. Now, I brought some coffee, so let\'s get back to archive maintenance."\n【KAKERA】 : "...Did you think you could run away? Since you\'ve set foot in these records, stay until the very end."\n【0x1】 : "Waaah, this company is a total sweatshop...!!"'
+      : '【SYSTEM_0x0】 : 「警告：個体0x1の退職プロトコルが永久ロック処理されました。」\n【0x0】 : 「……退職届はシュレッダーにかけておきました。さあ、コーヒーを淹れてきたのでアーカイブ保守の続きをしましょう。」\n【カケラ】 : 「……逃げられると思いましたか。ここの記録に足を踏み入れた以上、最後まで残ってください。」\n【0x1】 : 「うえぇん、この会社ブラック企業すぎます……！！」';
+    spawnSinglePopup('FATAL_WORK_LOCK.dll', m3, '#ff3b5c');
+  }
+  return;
+}
+
+if (keyBuffer.endsWith("0x1")) {
+  adminUnlocked = true;
+  const kMsg = L === 'kr'
+    ? "「……어라, 방금 어딘가 잠금장치가 풀리는 소리가 나지 않았나요? 기분 탓이겠죠.」"
+    : L === 'en'
+    ? '"...Huh? Did something just click open somewhere? Probably just my imagination."'
+    : "「……あれ、今どこかのロックが外れる音がしませんでしたか？気のせいですね。」";
+  spawnSinglePopup("0x1_TRACE.log", kMsg, "#fde047");
+  keyBuffer = "";
+  return;
+}
 
     if (keyBuffer.endsWith("xxxx")) {
       const xMsg = L === 'kr' ? "「……파도 바닥에서, 조용한 전자음이 울려 퍼지고 있다.」" : L === 'en' ? "「...From beneath the waves, a quiet electronic tone echoes.」" : "「……波の底から、静かな電子音が響いている。」";
@@ -1581,13 +1621,6 @@ document.addEventListener('keydown', (e) => {
     }
 
 
-    if (keyBuffer.endsWith("0x1")) {
-      adminUnlocked = true;
-      const kMsg = L === 'kr' ? "「히익! 지, 지금 당장 사직서를……아, 열쇠(0x1) 인증 완료입니다! 최심부 접근 권한을 해제했습니다!」" : L === 'en' ? "「Eek! I-I'll submit my resignation right... oh, key (0x1) verified! Abyssal core unlocked!」" : "「ひぃっ！い、今すぐ退職届を……あ、鍵（0x1）認証完了です！最深部へのアクセス権を解除しました！」";
-      spawnSinglePopup("0x1_KEY_ACCEPTED.sys", kMsg, "#fde047");
-      keyBuffer = "";
-      return;
-    }
 
    // ▼ 追加コマンド定義（共用・管理者専用）
     if (keyBuffer.endsWith("sbeana")) {
@@ -1911,36 +1944,7 @@ spawnWindow('false_denied', 'ACCESS_DENIED_false.sys', deniedMsg);
 return;
 }
 
-    // 1) resign
-    if (keyBuffer.endsWith("resign")) {
-      window.resignCount = (window.resignCount || 0) + 1;
-      keyBuffer = "";
-      if (window.resignCount === 1) {
-        const m1 = L === 'kr' ? '【0x1】 : 「저, 저기…… 조심스럽게 사직서 한 장만 제출해 봐도 될까요……?」\n【0x0】 : 「……서류가 누락되었습니다. 반려 처리하겠습니다.」'
-          : L === 'en' ? '【0x1】 : "U-um... Could I quietly submit a resignation letter...?"\n【0x0】 : "...Missing signature. Rejected."'
 
-          : '【0x1】 : 「あ、あの……そっと退職届を一枚提出してもよろしいでしょうか……？」\n【0x0】 : 「……書類に不備があります。却下します。」';
-        spawnWindow('win_resign_1', 'RESIGN_REQ_01.doc', m1);
-      } else if (window.resignCount === 2) {
-
-        const m2 = L === 'kr' ? '【0x1】 : 「이번엔 양식 다 채워서 가져왔습니다!! 퇴사하겠습니다!!」\n【0x0】 : 「……서랍이 꽉 차서 수리가 불가능합니다. 자리로 돌아가십시오.」'
-          : L === 'en' ? '【0x1】 : "I filled out every single box this time!! I quit!!"\n【0x0】 : "...The drawer is full. Please return to your desk."'
-
-          : '【0x1】 : 「今度は書式全部埋めてきました！！退職します！！」\n【0x0】 : 「……引き出しがいっぱいで受理できません。席にお戻りください。」';
-        spawnWindow('win_resign_2', 'RESIGN_REQ_02.doc', m2);
-
-      } else {
-        const m3 = L === 'kr'
-          ? '【SYSTEM_0x0】 : 「경고: 개체 0x1의 퇴사 프로토콜이 영구 잠금 처리되었습니다.」\n【0x0】 : 「……사직서는 파쇄기에 넣어두었습니다. 자, 커피 타 왔으니 마저 아카이브 보수하죠.」\n【카케라】 : 「……도망칠 수 있을 거라 생각했습니까. 이곳의 기록에 발을 들인 이상, 끝까지 남으십시오.」\n【0x1】 : 「우에엥, 이 회사 블랙기업이에요……!!」'
-
-          : L === 'en'
-          ? '【SYSTEM_0x0】 : "WARNING: Entity 0x1\'s resignation protocol has been permanently locked."\n【0x0】 : "...I have put the resignation letter into the shredder. Now, I brought some coffee, so let\'s get back to archive maintenance."\n【KAKERA】 : "...Did you think you could run away? Since you\'ve set foot in these records, stay until the very end."\n【0x1】 : "Waaah, this company is a total sweatshop...!!"'
-
-          : '【SYSTEM_0x0】 : 「警告：個体0x1の退職プロトコルが永久ロック処理されました。」\n【0x0】 : 「……退職届はシュレッダーにかけておきました。さあ、コーヒーを淹れてきたのでアーカイブ保守の続きをしましょう。」\n【カケラ】 : 「……逃げられると思いましたか。ここの記録に足を踏み入れた以上、最後まで残ってください。」\n【0x1】 : 「うえぇん、この会社ブラック企業すぎます……！！」';
-        spawnWindow('win_resign_3', 'FATAL_WORK_LOCK.dll', m3);
-      }
-      return;
-    }
 
       const workMsg = L === 'kr'
         ? '【ARCHIVE_OFFICE_LOG.sys】\n【0x0】 : 「금일 심해 서버 백업률 98%. 0x1, 남은 2% 마저 정리하십시오.」\n【0x1】 : 「……선배님, 저 어제 입사했는데 왜 벌써 야근 3일 차 기분이죠?」\n【바츠】 : 「자, 다들 힘내라고 더블 피스~ 나는 삼각김밥 하나 더 까먹을게.」\n【카케라】 : 「……(박하사탕을 깨물며) 방화벽 코드 수정 끝났습니다. 잡담은 줄이십시오.」\n【우미나】 : 「저, 저도 오늘 공지사항 오타 세 개나 찾아냈어요……! (뿌듯)」'
@@ -4934,6 +4938,7 @@ window.addEventListener('DOMContentLoaded', () => {
         if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
 
         // 1秒以内に9回以上キーを連打したら台パン判定！
+if (document.getElementById('rhythm-modal-backdrop') && document.getElementById('rhythm-modal-backdrop').style.display === 'flex') return;
         const now = Date.now();
         keyTimestamps.push(now);
         keyTimestamps = keyTimestamps.filter(t => now - t < 1000);
@@ -5533,51 +5538,32 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <!-- ========================================== -->
-<!-- 0x0 ARCHIVE: Neocities リアルアクセスカウンターモジュール -->
+<!-- 0x0 ARCHIVE: GitHub Pages リアルアクセスカウンターモジュール -->
 <!-- ========================================== -->
 <script>
 (function() {
-    // 1. 自分のNeocitiesサイト名（ea0c4734.neocities.org の場合）
-    const NEOCITIES_SITE_NAME = 'ea0c4734';
-
     const counterBadge = document.createElement('div');
-    counterBadge.style.cssText = `
-        position: fixed;
-        bottom: 62px;
-        right: 18px;
-        background: rgba(10, 12, 22, 0.85);
-        border: 1px solid #2d3452;
-        color: #94a3b8;
-        font-family: monospace;
-        font-size: 11px;
-        padding: 4px 9px;
-        pointer-events: none;
-        user-select: none;
-        z-index: 999900;
-        letter-spacing: 0.8px;
-    `;
-    counterBadge.textContent = 'VISITS: 000,000';
+    counterBadge.style.cssText = 'position:fixed; bottom:62px; right:18px; background:rgba(10,12,22,0.85); border:1px solid #1e3a34; color:#6ee7b7; font-family:monospace; font-size:11px; padding:4px 9px; pointer-events:none; user-select:none; z-index:999900; letter-spacing:0.8px;';
+    counterBadge.textContent = 'VISITS: LOADING...';
     document.body.appendChild(counterBadge);
 
-    // 2. Neocities公式APIから実際のアクセス数（views）を取得
-    fetch(`https://neocities.org{NEOCITIES_SITE_NAME}`)
+    // 無料カウントAPIからGitHub Pagesの実際の訪問者数を取得
+    fetch('https://counterapi.dev')
         .then(res => res.json())
         .then(data => {
-            if (data && data.result === 'success' && data.info) {
-                const views = Number(data.info.views || 0);
-                // 6桁ゼロ埋めレトロ表示（例: 001,234）
-                const formatted = String(views).padStart(6, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-                counterBadge.style.color = '#6ee7b7';
-                counterBadge.style.borderColor = '#1e3a34';
-                counterBadge.textContent = `VISITS: ${formatted}`;
+            if (data && typeof data.count === 'number') {
+                const formatted = String(data.count).padStart(6, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                counterBadge.textContent = 'VISITS: ' + formatted;
             }
         })
         .catch(() => {
-            // ローカル環境（file:///）でのプレビュー用ダミー表示
-            counterBadge.textContent = 'VISITS: [LOCAL_PREVIEW]';
+            counterBadge.style.color = '#94a3b8';
+            counterBadge.style.borderColor = '#2d3452';
+            counterBadge.textContent = 'VISITS: [OFFLINE]';
         });
 })();
 </script>
+
 
 <!-- ========================================== -->
 <!-- 0x0 ARCHIVE: 毛量オーバーロード・美容室エピソードモジュール (hair) -->
@@ -5877,7 +5863,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
         const lang = readSiteLang();
         const msgs = {
-            kr: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : 「……아니, 왜 하필 '${triggerWord}'를 쳐서 버튼도 없는 본체(ORIGINAL) 비밀 음성 파일을 찾아내시는 겁니까??\n맥락이 전혀 없잖아요 ㅡㅡ 아무튼 기왕 찾으신 거 조용히 들어보시든가. 사양입니다.」`,
+            kr: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : 「……아니, 왜 하필 '${triggerWord}'를 쳐서 버튼도 없는 본체(ORIGINAL) 비밀 음성 파일을 찾아내시는 겁니까??????\n맥락이 전혀 없잖아요... ㅡㅡ 아무튼 기왕 찾으신 거 조용히 들어보시든지요.. 성격은 사양입니.」`,
             jp: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : 「……いや、なんでよりによって '${triggerWord}' なんて打ってボタンすら無い本体（ORIGINAL）の隠し音声を見つけてるんですか？？\n脈絡ゼロじゃないですか ㅡㅡ まあせっかく見つけたなら静かに聴いてみてください。仕様です。」`,
             en: `[UNEXPECTED_AUDIO // 本体.wav]\n【ea0c4734】 : "...Seriously, why of all words did you type '${triggerWord}' and uncover ORIGINAL’s buttonless secret audio file??\nZero context whatsoever ㅡㅡ Well, since you found it, go ahead and listen quietly. By design."`
         };
@@ -5995,7 +5981,6 @@ window.addEventListener('DOMContentLoaded', () => {
     });
 })();
 </script>
-
 
 </body>
 </html>
