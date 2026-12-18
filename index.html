@@ -2705,7 +2705,7 @@ window.addEventListener('DOMContentLoaded', () => {
             '보안 경고: 더러운 손가락으로 불순한 키워드를 입력했습니다;;;;;;;;;.',
             '여긴 건전한 UTAU 음원 배포 사이트라고 씹덕아;;',
             '님 진짜 개역겹네요... 꺼지세요 (시스템 정지 중)',
-            '舛ﾛ牆犂舛ﾛ牆犂 // 대가리 수준 처참함 감지',
+            ' // 대가리 수준 처참함 감지',
             'X 버튼 눌러봐라 닫히나 ㅋㅋㅋㅋ 평생 F5나 눌러라 ㅂㅅ아'
         ],
         jp: [
@@ -2715,7 +2715,7 @@ window.addEventListener('DOMContentLoaded', () => {
             '警告：汚らわしい指で卑猥な入力が行われました。',
             'ここは健全なUTAU音源配布サイトなんだよボケ;;',
             'マジで吐き気がする…消えろ（システム停止中）',
-            '舛ﾛ牆犂舛ﾛ牆犂 // 知能指数の著しい低下を検知',
+            ' // 知能指数の著しい低下を検知',
             '×ボタン押してみろよ閉じるわけねーだろｗｗ一生F5押してろ雑魚'
         ],
         en: [
@@ -2725,7 +2725,7 @@ window.addEventListener('DOMContentLoaded', () => {
             'SECURITY ALERT: Contaminated by your nasty little fingers.',
             'This is a wholesome UTAU voicebank archive, you sicko;;',
             'Actually makes me wanna puke... get lost (System halting)',
-            '舛ﾛ牆犂舛ﾛ牆犂 // Severe brainrot detected',
+            '// Severe brainrot detected',
             'Go ahead and click [X], idiot. Enjoy spamming F5 forever lmao'
         ]
     };
@@ -2763,7 +2763,7 @@ window.addEventListener('DOMContentLoaded', () => {
             }
         }
         list.forEach(n => { n.nodeValue = scrambleText(n.nodeValue); });
-        document.title = '舛ﾛ牆犂舛ﾛ牆犂';
+        document.title = '???????????????????????????';
     }
 
     function makeDraggable(box, header) {
@@ -3764,7 +3764,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
       // コピー試行時にクリップボードへ別の文言を強制注入！
         if (e.clipboardData) {
-            e.clipboardData.setData('text/plain', '舛ﾛ牆犂舛ﾛ牆犂 — 무단 복사 감지됨 (ea0c4734)');
+            e.clipboardData.setData('text/plain', ' — ん (ea0c4734)');
         }
 
         const copyMsgs = {
@@ -5096,35 +5096,33 @@ if (document.getElementById('rhythm-modal-backdrop') && document.getElementById(
         if (old) old.remove();
 
         const lang = readSiteLang();
-
-        // 深夜テンションで口数が爆増し、支離滅裂な独り言を連発してログが崩壊する6種類の3ヶ国語セリフ集
-        const drunkPool = {
-            kr: [
-               // 1번 로그 수정
-'「……방금 야식 먹으면서 탄산음료 한 캔 원샷했더니 텐션 최고네요 아 근데 0x0 아카이브가 왜 0x0이냐면 사실 0과 0 사이에 x가 껴서 그런데 아 맞다 트러플 하몽칩 먹고 싶다 우미나 목소리 녹음할 때 내가 뭐라고 했더라 아무튼 23만 자 코드 짠 나 자신 칭찬해 ㅋㅋㅋㅋㅋㅋㅋ [WARN: BUFFER_OVERFLOW // 관리인이 흥분해서 로그가 꼬였습니다]」',
-                '「아니 들어보세요 여러분 제가 원래 피곤을 잘 안 느끼는데 밤만 되면 말이 좀 많아지거든요?? 근데 지금 새벽 3시인가 아닌가 시계가 두 개로 보이네 아 모지바케 舛ﾛ牆犂 ㅋㅋㅋㅋㅋ 카케라가 자꾸 옆에서 그만 자라고 잔소리하는데 내 사이트니까 내 맘대로 주석 500줄 더 쓸 거임 ㅅㄱ [ERR: SYNTAX_TANGLED_EXCEPTION]」',
-                '「우미나 1+1은 빈 깡통인데 그럼 빈 깡통 곱하기 0x0은 뭐지?? 23만 자 아카이브인가 아님 내 그림자인가 잠깐 그림자가 또 먼저 출근했네 야 거기 서 ㅋㅋㅋㅋㅋ 아 이거 지금 커밋하면 안 되는데 엔터 눌렀나 어어어어 [SYSTEM: LOG_DUMP_CORRUPTED]」',
-                '「아 내 갤럭시 S10+ 투명 뒷판 개예쁘지 않나요?? 열풍기로 직접 땄는데 내부 코일 보이는 거 진짜 사이버펑크 그 자체라고요 아 근데 밤샘 코딩하다 손이 미끄러져서 폰 떨어뜨릴 뻔했네 휴 살았다 근데 나 지금 왜 이걸 아카이브 로그에 적고 있지?? [ERR: HARDWARE_FLEX_OVERLOAD]」',
-                '「솔직히 고백할게요 여러분 저 문과 감성인데 코드 23만 자 짠 거 진짜 광기 맞죠?? ㅋㅋㅋㅋㅋ 아 바츠가 옆에서 정신 차리고 자라고 한숨 쉬는데 바츠야 너도 야식 먹을래 아 넌 데이터지 참 ㅋㅋㅋㅋ 수제 아카이브 최고다 진짜 사양입니다!! [WARN: REALITY_SYNC_LOST]」',
-                '「잠깐만요 내가 1961년 4월 13일생이었나 아니지 그건 연령 제한 필터 뚫으려고 적었던 거고 아무튼 난 밤샘에 강하니까 괜찮아!! 근데 왜 모니터가 위아래로 둥실둥실 떠다니지 우미나야 네가 화면 흔들고 있니?? 둥실둥실 舛ﾛ牆犂 ㅋㅋㅋㅋ [CRITICAL: LATE_NIGHT_TYPING_DETECTED]」'
-            ],
-            jp: [
-                '「……今夜食と一緒に炭酸飲料を一気飲みしたらテンション最高ですねあーでも0x0アーカイブがなんで0x0かっていうと0と0の間にxが挟まってるからで、あそうだトリュフ生ハムチップス食べたいウミナの収録の時俺何て言ったっけとにかく23万文字書いた自分偉すぎるｗｗｗｗｗｗｗ [WARN: BUFFER_OVERFLOW // 管理人がハイになってログが崩壊しました]」',
-                '「いや聞いてくださいよ皆さん僕元から疲れ知らずなんですけど夜になるとちょっと口数が増えるんですよね？？てか今深夜3時か？時計が2個に見えるあー文字化け舛ﾛ牆犂ｗｗｗｗｗカケラが横で早く寝ろってうるさいけど俺のサイトだから好きにコメント500行書き足すわ乙 [ERR: SYNTAX_TANGLED_EXCEPTION]」',
-                '「ウミナ1+1は空き缶だけどじゃあ空き缶かける0x0は何になるんだ？？23万文字アーカイブかそれとも俺の影か待て影がまた先に学校行ってるおい待てｗｗｗｗｗあーこれ今コミットしちゃダメなやつなのにEnter押しちゃったかおいおいおい [SYSTEM: LOG_DUMP_CORRUPTED]」',
-                '「あー俺のGalaxy S10+のスケルトン背面マジでカッコよくないですか？？自分で開けて改造したんですけど内部コイル見えるのサイバーパンクすぎでしょあーでも徹夜明けで手滑って落としそうになった危なっ！てか何で俺これアーカイブのログに打ち込んでんだ？？ [ERR: HARDWARE_FLEX_OVERLOAD]」',
-                '「正直に白状しますけど皆さん俺文系なのにコード23万文字書いたのマジで狂気ですよね？？ｗｗｗｗｗあーバツが横でいい加減寝ろってため息ついてるけどバツもお前も夜食食うかあーお前データだったわｗｗ手作りアーカイブ最高だわ仕様です！！ [WARN: REALITY_SYNC_LOST]」',
-                '「ちょっと待ってください俺1961年4월13日生まれだったっけ違うわあれ年齢制限フィルター突破するために書いたやつでとにかく俺夜更かし強いから大丈夫！！てか何でモニターが上下にぷかぷか浮いてんだウミナお前が画面揺らしてるのか？？ぷかぷか舛ﾛ牆犂ｗｗｗｗ [CRITICAL: LATE_NIGHT_TYPING_DETECTED]」'
-            ],
-            en: [
-                '「...Just chugged a soda with my midnight snack and my hype is maxed out oh btw why is 0x0 Archive called 0x0? Because there is an x stuck between two 0s, oh right I want truffle jamon chips what did I even say during Umina’s recording anyway praise me for writing 230k chars lmao [WARN: BUFFER_OVERFLOW // Admin got overhyped and the log got tangled]」',
-                '「No listen guys I barely get tired okay?? I just get super talkative late at night!! Wait is it 3 AM why do I see two clocks oh mojibake 舛ﾛ牆犂 lmao Kakera keeps nagging me to go to sleep but it’s my site so I’m adding 500 more comment lines bye [ERR: SYNTAX_TANGLED_EXCEPTION]」',
-                '「If Umina 1+1 equals an empty can then what is empty can times 0x0?? A 230k-char archive or my shadow wait my shadow went to school without me again hey come back lmao oh crap I shouldn’t commit this did I just hit Enter uh oh [SYSTEM: LOG_DUMP_CORRUPTED]」',
-                '「Yo isn’t my transparent back Galaxy S10+ sick?? Modded it myself and seeing the wireless coil is pure cyberpunk oh crap my hands are slippery from coding all night almost dropped it phew wait why am I typing this into the archive log right now?? [ERR: HARDWARE_FLEX_OVERLOAD]」',
-                '「Honestly confessing here guys I’m a humanities major and writing 230k chars of code is pure madness right?? lmao Batsu is sighing next to me telling me to go to bed hey Batsu want a snack oh right you’re data lol handcrafted archives rule by design!! [WARN: REALITY_SYNC_LOST]」',
-                '「Hold on was I born on April 13, 1961 no wait that was just to bypass the age filter anyway I handle late nights fine so I’m good!! Wait why is my monitor floating up and down Umina are you shaking the screen?? floaty floaty 舛ﾛ牆犂 lmao [CRITICAL: LATE_NIGHT_TYPING_DETECTED]」'
-            ]
-        };
+// 深夜テンションで口数が激増し、日本語キーボードと英語キーボードがごちゃ混ぜになって解読不能になるイースターエッグログ
+const drunkPool = {
+  kr: [
+    '......방금 야식 먹으면서 탄산음료 한 캔 원샷했더니 텐션 최고네요 아 근데 0x0 아카이브가 왜 0x0이냐면 사실 0과 0 사이에 x가 껴서 그런데 아 맞다 트러플 하몽칩 먹고 싶다 우미나 목소리 녹음할 때 내가 뭐라고 했더라 아무튼 23만 자 코드 짠 나 자신 칭찬해 ㅋㅋㅋㅋㅋㅋ [WARN: BUFFER_OVERFLOW // 관리인이 흥분해서 로그가 꼬였습니다].',
+    '아니 들어보세요 여러분 제가 원래 피곤을 잘 안 느끼는 편이거든요?? 근데 지금 새벽 3시인가 시계가 두 개로 보인다~ 아 메모리 뻗었네 ㅋㅋㅋㅋㅋ 카케라가 자꾸 옆에서 그만 자라고 잔소리하는데 내 사이트니까 내 맘대로 주석 500줄 더 쓸 거임 ^-^ [ERR: SYNTAX_TANGLED_EXCEPTION].',
+    '우미나 1+1은 빈 깡통인데 그럼 빈 깡통 곱하기 0x0은 뭐지?? 23만 자 아카이브인가 아님 내 그림자인가 잠깐 그림자가 또 먼저 출근했네 야 거기 서 ㅋㅋㅋㅋㅋ 아 이거 지금 커밋하면 안 되는데 엔터 눌렀나 어어어어 [SYSTEM: LOG_DUMP_CORRUPTED].',
+    '아 내 갤럭시 S10+ 투명 뒷판 개예쁘지 않나요?? 열풍기로 직접 땄는데 내부 코일 보이는 거 진짜 사이버펑크 그 자체라고요 아 근데 밤샘 코딩하다 손이 미끄러져서 폰 떨어뜨릴 뻔했네 휴 살았다 근데 나 지금 왜 이걸 아카이브 로그에 적고 있지?? [ERR: HARDWARE_FLEX_OVERLOAD].',
+    '솔직히 고백할게요 여러분 저 문과 감성인데 코드 23만 자 짠 거 진짜 광기 맞죠?? ㅋㅋㅋㅋㅋ 아 바츠가 옆에서 정신 차리고 자라고 한숨 쉬는데 바츠야 너도 야식 먹을래 아 넌 데이터지 참 ㅋㅋㅋㅋ 수제 아카이브 최고다 진짜 사양입니다!! [WARN: REALITY_SYNC_LOST].',
+    '잠깐만요 내가 1961년 4월 13일생이었나 아니지 그건 연령 제한 필터 뚫으려고 적었던 거고 아무튼 난 밤샘에 강하니까 괜찮아!! 근데 왜 모니터가 위아래로 둥실둥실 떠다니지 우미나야 네가 화면 흔들고 있니?? 잠깐 키보드 일본어랑 영어 꼬였나 nanikore なにこれ watashi nihonjin わぁｓｄｆｇｈｊｋｌ zxcvbnm ｗｗｗ [CRITICAL: KEYMAP_DESYNC_FATAL].'
+  ],
+  jp: [
+    '……今夜食と一緒に炭酸飲料を一気飲みしたらテンション最高ですねあーでも0x0アーカイブがなんで0x0かっていうと0と0の間にxが挟まってるからで、あそうだトリュフ生ハムチップス食べたいウミナの収録の時俺何て言ったっけとにかく23万文字書いた自分褒めすぎるｗｗｗｗｗｗ [WARN: BUFFER_OVERFLOW // 管理人がハイになってログが崩壊しました]。',
+    'いや聞いてくださいよ皆さん俺元々疲れ知らずなんすけど？？てか今深夜3時か？時計が2個に見えるあー記憶飛んだｗｗｗｗカケラが横で早く寝ろってうるさいけど俺のサイトだから好きにコメント500行書き足すわ乙 [ERR: SYNTAX_TANGLED_EXCEPTION]。',
+    'ウミナ1＋1は空き缶だけどじゃあ空き缶かける0x0は何になるんだ？？23万文字アーカイブかそれとも俺の影か待て影がまた先に学校行ってるおい待てｗｗｗｗあーこれ今コミットしちゃダメなやつなのにEnter押しちゃったかおいおいおい [SYSTEM: LOG_DUMP_CORRUPTED]。',
+    'あー俺のGalaxy S10+のスケルトン背面マジカッコよくないですか？？自分で開けて改造したんすけど内部コイル見えるのサイバーパンクすぎでしょあーでも徹夜明けで手滑って落としそうになった危なっ！てか何で俺これアーカイブのログに打ち込んでんだ？？ [ERR: HARDWARE_FLEX_OVERLOAD]。',
+    '正直に白状しますけど皆さん俺文系なのにコード23万文字書いたのマジで狂気ですよね？？ｗｗｗｗあーバツが横でいい加減寝ろってため息ついてるけどバツもお前も夜食食うかあーお前データだったわｗｗ手作りアーカイブ最高だわ仕様です！！ [WARN: REALITY_SYNC_LOST]。',
+    'ちょっと待ってください俺1961年4월13日生まれだったっけ違うあれ年齢制限フィルター突破するために書いたやつでとにかく俺夜更かし強いから大丈夫！！てか何でモニターが上下にぷかぷか浮いてんだウミナお前が画面揺らしてるのか？？あれIME狂ったなにかいてるかわからんｗｗｗ nanikore なにこれ watashi nihonjin わぁｓｄｆｇｈｊｋｌ zxcvbnm [CRITICAL: KEYMAP_DESYNC_FATAL]。'
+  ],
+  en: [
+    '...Just chugged a soda with my midnight snack and my hype is maxed out oh btw why is 0x0 Archive called 0x0? Because there is an x stuck between two 0s, oh right I want truffle jamon chips what did I even say during Umina\'s recording anyway praise me for writing 230k chars lmao [WARN: BUFFER_OVERFLOW // Admin got overhyped and the log got tangled].',
+    'No listen guys I barely get tired okay?? Wait is it 3 AM why do I see two clocks oh brain fried lmao Kakera keeps nagging me to go to sleep but it\'s my site so I\'m adding 500 more comment lines bye [ERR: SYNTAX_TANGLED_EXCEPTION].',
+    'If Umina 1+1 equals an empty can then what is empty can times 0x0?? A 230k-char archive or my shadow wait my shadow went to school without me again hey come back lmao oh crap I shouldn\'t commit this did I just hit Enter uh oh [SYSTEM: LOG_DUMP_CORRUPTED].',
+    'Yo isn\'t my transparent back Galaxy S10+ sick?? Modded it myself and seeing the wireless coil is pure cyberpunk oh crap my hands are slippery from coding all night almost dropped it phew wait why am I typing this into the archive log right now?? [ERR: HARDWARE_FLEX_OVERLOAD].',
+    'Honestly confessing here guys I\'m a humanities major and writing 230k chars of code is pure madness right?? lmao Batsu is sighing next to me telling me to go to bed hey Batsu want a snack oh right you\'re data lol handcrafted archives rule by design!! [WARN: REALITY_SYNC_LOST].',
+    'Hold on was I born on April 13, 1961 no wait that was just to bypass the age filter anyway I handle late nights fine so I\'m good!! Wait why is my monitor floating up and down Umina are you shaking the screen?? wait my JP/EN keyboard switched nanikore なにこれ watashi nihonjin わぁｓｄｆｇｈｊｋｌ zxcvbnm lmao [CRITICAL: KEYMAP_DESYNC_FATAL].'
+  ]
+};
 
         const list = drunkPool[lang] || drunkPool.jp;
         const msg = list[Math.floor(Math.random() * list.length)];
@@ -5806,11 +5804,18 @@ if (document.getElementById('rhythm-modal-backdrop') && document.getElementById(
     // 3. 別タブ移動中のブラウザタブタイトル乗っ取り演出
     const originalTitle = document.title;
     let titleTimer = null;
-    const awayTitles = [
-        '(1) 거기 누구 없어요...? / 誰かいませんか…？',
-        '舛ﾛ牆犂 舛ﾛ牆犂 // 0x0',
-        '돌아오세요 — ea0c4734'
-    ];
+const awayTitles = [
+  '(1) 誰かいませんか…？ / 거기 누구 없어요 흑',
+  '???????????????? // 0x0',
+  '돌아오세요 흑— ea0c4734',
+  '戻ってきてください — ea0c4734',
+  'plz Come back — ea0c4734',
+  'なんで別タブ見てるの？？ 다른 탭 보지 마요',
+  'Hello?? 여보세요?? もしもし？？ — n',
+  '寂しいです。多分。 외로워요 아마...',
+  '放置プレイですか？仕様です。 — ん',
+  'DON’T LEAVE ME ALONEEEEEEE — 0x0'
+];
     let titleIdx = 0;
 
     document.addEventListener('visibilitychange', () => {
