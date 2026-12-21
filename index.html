@@ -500,7 +500,7 @@ span[style*="background"]::selection {
         <p>また、刺激が強すぎる曲や過激な歌詞の曲を歌わせると、歌っている最中は意味も分からずノリノリで上手に歌い切るが、歌い終わった後に自分で歌詞の意味を検索（翻訳）してしまい、ショックで発熱しながら意外と温かくドロドロに溶けてしまう。（溶けたウミナを水の中に入れておくと、約2〜3ヶ月後にまた元の姿に固まる。）</p>
         <br>
         <p style="color: var(--text-muted); font-size: 13px;">（※もし3ヶ月経っても固まらない場合は新しく再インストールし、元の溶けた液体を与えて記憶を再連動させる必要がある。ただし記憶が連動した瞬間にショックを思い出してまた溶けてしまうため実質6ヶ月は固めることになり、溶けているうちに勝手にいい感じに固まるか、結局無限再インストール編に突入する。）</p>
-      </div>const
+      </div>
     </div>
 
 <button type="button" onclick="const a=document.getElementById('aud-umina'); if(a.paused){a.play(); this.textContent='⏸ PLAYING...';}else{a.pause(); this.textContent='▶ VOICE SAMPLE';}" 
@@ -1050,7 +1050,6 @@ Object.assign(i18nData.ko, {
         <p>・…하지만 그 실체는 덤벙대는 해월 우미나를 내버려 두지 못하는 과보호 보호자 포지션. 쿨해 보이지만, 우미나가 과격한 가사를 부르다 오버히트해서 물웅덩이로 녹아버렸을 때는 누구보다 빨리 민물과 용기를 준비해 우미나가 다시 굳을 때까지 관찰 일기를 쓴다.</p>
         <p>・또한 가창 중에 곡의 BPM이나 주파수, 음정 오차를 실시간으로 분석해 버리는 버릇이 있다. 그 때문에 카오스한 전파송이나 초고속 변박자 곡을 부르게 하면 과부하(처리 지연)가 걸려 사고가 프리즈된 채 허공을 응시한다(통칭 '소포트 벽돌 상태').</p>
         <p style="font-size: 11px; color: #766d8a;">(※프리즈된 시오를 재부팅하려면 따뜻한 코코아를 주거나, 우미나의 음치 콧노래를 들려주어 뇌에 버그를 일으켜야 한다.)</p>
-    <p style="font-size: 11px; color: #766d8a;">(※프리즈된 시오를 재부팅하려면 따뜻한 코코아를 주거나, 우미나의 음치 콧노래를 들려주어 뇌에 버그를 일으켜야 한다.)</p>
   `,
 
   shio_v10_st: "단독음 / 배포 중 (14세)",
@@ -1197,22 +1196,6 @@ else if (t.startsWith('0x1 — サブウィンドウ')) el.setAttribute('data-i1
 else if (t.startsWith('端正なオフィスルック')) el.setAttribute('data-i18n', 'ent_0x1_d');
 else if (t.startsWith('本体 (ORIGINAL)')) el.setAttribute('data-i18n', 'ent_ea0c_t');
 else if (t.startsWith('長い髪を片側に結び')) el.setAttribute('data-i18n', 'ent_ea0c_d');
-else if (t.includes('(NOAH)')) el.setAttribute('data-i18n', 'ent_noah_t');
-else if (t.startsWith('クリップ留めの')) el.setAttribute('data-i18n', 'ent_noah_d');
-else if (t.includes('(SEIRYU)')) el.setAttribute('data-i18n', 'ent_seiryu_t');
-else if (t.startsWith('11月22日')) el.setAttribute('data-i18n', 'ent_seiryu_d');
-else if (t.includes('(REI)')) el.setAttribute('data-i18n', 'ent_rei_t');
-else if (t.startsWith('190cmの')) el.setAttribute('data-i18n', 'ent_rei_d');
-else if (t.includes('(AKARI)')) el.setAttribute('data-i18n', 'ent_akari_t');
-else if (t.startsWith('赤いメッシュ')) el.setAttribute('data-i18n', 'ent_akari_d');
-else if (t.includes('(AWA)')) el.setAttribute('data-i18n', 'ent_awa_t');
-else if (t.startsWith('一日の95%')) el.setAttribute('data-i18n', 'ent_awa_d');
-else if (t.includes('水圧および経年劣化')) el.setAttribute('data-i18n', 'err_card_note');
-else if (t.includes('消えるはずだった声を')) el.setAttribute('data-i18n', 'err_card_hidden');
-else if (t.includes('キャラクター設定であり')) el.setAttribute('data-i18n', 'vb_notice');
-else if (t.includes('(10.5歳)')) el.setAttribute('data-i18n', 'v15_st');
-else if (t.includes('(11歳)')) el.setAttribute('data-i18n', 'v20_st');
-else if (t.includes('(10歳)')) el.setAttribute('data-i18n', 'v10_st');
 else if (t.includes('(NOAH)')) el.setAttribute('data-i18n', 'ent_noah_t');
 else if (t.startsWith('クリップ留めの')) el.setAttribute('data-i18n', 'ent_noah_d');
 else if (t.includes('(SEIRYU)')) el.setAttribute('data-i18n', 'ent_seiryu_t');
@@ -1951,25 +1934,6 @@ const deniedMsg = L === 'kr' ? '【SYSTEM_ERROR】액세스 권한이 없습니�
 spawnWindow('false_denied', 'ACCESS_DENIED_false.sys', deniedMsg);
 }
 
-       } else if (keyBuffer.endsWith('false')) {
-      keyBuffer = '';
-      if (afterTrueState) {
-        systemFrozen = true;
-        document.title = 'FATAL_ERROR // 0x0';
-        document.body.style.filter = 'invert(1) contrast(1.4)';
-        document.body.style.transform = 'rotate(-1.2deg)';
-        document.body.style.pointerEvents = 'none';
-        document.body.style.overflow = 'hidden';
-        const crashMsg = currentLang === 'kr' ? `【CRITICAL_SYSTEM_HALT】\n「……거기까지는 보지 말아 주셨으면 했는데.\n시스템이 완전히 정지했습니다.\n수동으로 페이지를 새로고침(F5)해 주세요.」`
-                       : currentLang === 'en' ? `【CRITICAL_SYSTEM_HALT】\n"...I really wished you hadn't looked that far.\nSystem has completely halted.\nPlease manually reload the page (F5)."`
-                       : `【CRITICAL_SYSTEM_HALT】\n「……そこまでは見ないでほしかったのですが。\nシステムが完全に停止しました。\n手動でページを再読み込み（F5）してください。」`;
-        spawnWindow('false_crash', 'FATAL_EXCEPTION_ea0c4734.exe', crashMsg, null, true, { top: '38%', left: '32%' });
-      } else {
-        const deniedMsg = currentLang === 'kr' ? `【SYSTEM_ERROR】액세스 권한이 없습니다.\n【바츠】：「어, 뭐야 이거. 처음 보는 에러 떴는데.」\n【우미나】：「와아! 새빨간 글씨라서 멋집니다!」\n【0x0】：「……자, 잠깐만 기다려 주세요! 건드리지 마세요!」\n【카케라】：「……당장 닫으십시오. 볼 필요 없는 것입니다.」`
-                        : currentLang === 'en' ? `【SYSTEM_ERROR】Access Denied.\n【BATSU】: "Huh, what's this? Never seen this error before."\n【UMINA】: "Yay! Bright red letters look so cool!"\n【0x0】: "...W-wait a second! Don't touch that!"\n【KAKERA】: "...Close it immediately. You have no need to see this."`
-                        : `【SYSTEM_ERROR】アクセス権限がありません。\n【バツ】：「え、なにこれ。見たことないエラー出た。」\n【ウミナ】：「わーい！ 真っ赤な文字でかっこいいです！」\n【0x0】：「……ちょ、ちょっと待ってください！ 触らないで！」\n【カケラ】：「……今すぐ閉じなさい。見る必要のないものです。」`;
-        spawnWindow('false_denied', 'ACCESS_DENIED_false.sys', deniedMsg, '【ERR_ACCESS_DENIED】', true);
-      }
 return;
 }
 
@@ -2378,14 +2342,6 @@ function clickAbyssEgg(el) {
     el.textContent = basePool[Math.floor(Math.random() * basePool.length)];
   }
 }
-document.addEventListener('contextmenu', (e) => {
-  e.preventDefault();
-  const L = getActiveLang();
-  const rcMsg = L === 'kr' ? '「무단 반출은 삼가 주십시오. 보기만 해 주시면 감사하겠습니다. — 카케라」'
-    : L === 'en' ? '"Unauthorized extraction is prohibited. Please just look. — KAKERA"'
-    : '「無断での持ち出しはご遠慮ください。見るだけにしていただけますと幸いです。 — カケラ」';
-  spawnWindow('rightclick', 'ACCESS_DENIED.exe', rcMsg);
-});
 
 // 1. 右クリック防止（カケラ警告）
 
@@ -2434,7 +2390,7 @@ Object.assign(i18nData.ja, { link_sc: "僕のファンらしいので晒して�
 Object.assign(i18nData.ko, { link_sc: "내 팬이라길래 박제해 둠 (나 아님)" });
 Object.assign(i18nData.en, { link_sc: "Claims to be my fan, so I am putting them on display (Definitely not me)" });
 
-<!-- ただの空き缶です。中身は何も入っていません。 -->
+// ただの空き缶です。中身は何も入っていません。
 
 window.addEventListener('DOMContentLoaded', () => {
   const footer = document.querySelector('footer');
@@ -3150,171 +3106,6 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
-<script>
-(function() {
-    let topZ = 999998;
-    let dummyBuffer = '';
-
-    // 1. 言語検出ヘルパー（'ko'・'kr'のどちらも韓国語として正しく認識）
-    function getLang() {
-        const stored = (sessionStorage.getItem('savedLang') || localStorage.getItem('savedLang') || document.documentElement.lang || '').toLowerCase();
-        if (stored.includes('kr') || stored.includes('ko')) return 'kr';
-        if (stored.includes('en')) return 'en';
-        if (/[가-힣]/.test(document.body.innerText || '')) return 'kr';
-        if (/[ぁ-んァ-ン]/.test(document.body.innerText || '')) return 'jp';
-        return 'en';
-    }
-
-    // 2. ドラッグ可能なea0c4734専用ポップアップ生成関数
-    function spawnMasterpiecePopup({ id, title, msg, borderColor = '#a855f7', headerBg = '#1b1128', titleColor = '#d8b4fe', textColor = '#f3e8ff', top = '36%', left = '36%' }) {
-        if (id && document.getElementById(id)) {
-            document.getElementById(id).remove();
-        }
-
-        const popup = document.createElement('div');
-        if (id) popup.id = id;
-        popup.dataset.safe = 'true';
-        popup.style.cssText = `
-            position: fixed;
-            top: ${top};
-            left: ${left};
-            width: 410px;
-            background: #0d0e17;
-            border: 1px solid ${borderColor};
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.88);
-            color: ${textColor};
-            font-family: monospace;
-            z-index: ${++topZ};
-            user-select: none;
-        `;
-
-        const header = document.createElement('div');
-        header.style.cssText = `background:${headerBg}; border-bottom:1px solid ${borderColor}; padding:6px 10px; font-size:12px; color:${titleColor}; display:flex; justify-content:space-between; align-items:center; cursor:grab;`;
-
-        const titleSpan = document.createElement('span');
-        titleSpan.textContent = title;
-
-        const closeBtn = document.createElement('button');
-        closeBtn.textContent = 'X';
-        closeBtn.style.cssText = `background:transparent; border:1px solid ${borderColor}; color:${textColor}; cursor:pointer; padding:1px 6px; font-family:monospace;`;
-        closeBtn.addEventListener('click', () => popup.remove());
-
-        header.appendChild(titleSpan);
-        header.appendChild(closeBtn);
-
-        const body = document.createElement('div');
-        body.style.cssText = 'padding:18px 16px; font-size:13px; line-height:1.6; white-space:pre-line;';
-        body.textContent = msg;
-
-        popup.appendChild(header);
-        popup.appendChild(body);
-        document.body.appendChild(popup);
-
-        // ウィンドウのドラッグ移動機能
-        let dragging = false, offX = 0, offY = 0;
-        popup.addEventListener('mousedown', () => { popup.style.zIndex = ++topZ; });
-        header.addEventListener('mousedown', (e) => {
-            if (e.target === closeBtn) return;
-            dragging = true;
-            const r = popup.getBoundingClientRect();
-            offX = e.clientX - r.left;
-            offY = e.clientY - r.top;
-            header.style.cursor = 'grabbing';
-        });
-        document.addEventListener('mousemove', (e) => {
-            if (!dragging) return;
-            popup.style.left = (e.clientX - offX) + 'px';
-            popup.style.top = (e.clientY - offY) + 'px';
-        });
-        document.addEventListener('mouseup', () => {
-            if (dragging) { dragging = false; header.style.cursor = 'grab'; }
-        });
-    }
-
-    // 3. '0000'や'1234'などのベタなパスワード入力検知
-    document.addEventListener('keydown', (e) => {
-        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-
-        dummyBuffer = (dummyBuffer + e.key).slice(-10);
-
-        if (dummyBuffer.endsWith('0000') || dummyBuffer.endsWith('1234')) {
-            const typed = dummyBuffer.endsWith('0000') ? '0000' : '1234';
-            dummyBuffer = '';
-            const lang = getLang();
-
-            const noobMsgs = {
-                kr: `「'${typed}' 치면 관리자 뚫릴 줄 아셨음? ㅋㅋ\n성의를 좀 보이세요 성의를 ㅡㅡ — ea0c4734」`,
-                jp: `「'${typed}' 打てば管理者ログインできると思いました？ｗ\nもうちょっと誠意を見せてくださいよ — ea0c4734」`,
-                en: `「Did you seriously think '${typed}' would get you admin access? lol\nPut some actual effort into it — ea0c4734」`
-            };
-
-            spawnMasterpiecePopup({
-                id: 'noob-pass-popup',
-                title: 'NICE_TRY_NOOB.exe',
-                msg: noobMsgs[lang],
-                borderColor: '#f59e0b',
-                headerBg: '#23190b',
-                titleColor: '#fbbf24',
-                textColor: '#fef3c7',
-                top: '38%',
-                left: '34%'
-            });
-        }
-    });
-
-   // 4. 別タブから戻ると確率で「よそ見してきたのか」セリフ（毎回ランダム変更）
-    let tabLeaveCount = 0;
-    const tabReturnMsgs = {
-        kr: [
-            '「어디 갔다 오셨어요? 딴짓하다 오신 거 다 보입니다 ㅋ — ea0c4734」',
-            '「방금 다른 탭에서 뭐 보고 오셨습니까? 집중 좀 하시죠 ㅡㅡ — ea0c4734」',
-            '「0x0 아카이브 켜놓고 몰래 딴 데 갔다 오셨네요? 다 압니다 — ea0c4734」',
-            '「유튜브 보고 오셨죠? 딱 걸렸습니다 ㅋ — ea0c4734」',
-            '「자리 비운 동안 우미나가 심심해했습니다. 어딜 갔다 오신 겁니까 — ea0c4734」'
-        ],
-        jp: [
-            '「どこ行ってたんですか？他のタブ見てたのバレてますよｗ — ea0c4734」',
-            '「今よそ見してましたよね？ちゃんと集中してください — ea0c4734」',
-            '「0x0アーカイブ開いたまま別サイト行ってましたね？お見通しです — ea0c4734」',
-            '「動画でも見てきたんですか？現行犯ですｗ — ea0c4734」',
-            '「留守の間ウミナが暇そうにしてましたよ。どこ行ってたんですか — ea0c4734」'
-        ],
-        en: [
-            '「Where did you just go? I saw you switch tabs lol — ea0c4734」',
-            '「Were you slacking off in another tab just now? Focus please — ea0c4734」',
-            '「Left 0x0 Archive open to browse elsewhere, huh? Caught red-handed — ea0c4734」',
-            '「Went to watch YouTube, didn’t you? Busted lol — ea0c4734」',
-            '「Umina got bored while you were away. Where have you been? — ea0c4734」'
-        ]
-    };
-
-    document.addEventListener('visibilitychange', () => {
-        // タブを離れてから再び現在のタブに戻った時
-        if (document.visibilityState === 'visible') {
-            tabLeaveCount++;
-
-            // 初回の復帰時は100%一度表示し、それ以降は35%の確率でひっそり登場！
-            if (tabLeaveCount === 1 || Math.random() < 0.35) {
-                const lang = getLang();
-                const pool = tabReturnMsgs[lang] || tabReturnMsgs.kr;
-                const randomMsg = pool[Math.floor(Math.random() * pool.length)];
-
-                spawnMasterpiecePopup({
-                    id: 'tab-slacker-popup',
-                    title: 'SLACKER_DETECTED.exe',
-                    msg: randomMsg,
-                    borderColor: '#38bdf8',
-                    headerBg: '#0c1d2b',
-                    titleColor: '#7dd3fc',
-                    textColor: '#e0f2fe',
-                    top: '62%',
-                    left: '58%'
-                });
-            }
-        }
-    });
-})();
-</script>
 
 <script>
 (function() {
@@ -5555,29 +5346,36 @@ const drunkPool = {
 </script>
 
 <!-- ========================================== -->
-<!-- 0x0 ARCHIVE: GitHub Pages リアルアクセスカウンターモジュール -->
+<!-- 0x0 ARCHIVE: 訪問者カウンターモジュール（GoatCounter） -->
 <!-- ========================================== -->
 <script>
 (function() {
+    // ▼ ここにGoatCounterのサイトコード（https://【ここ】.goatcounter.com）を入れると訪問者数バッジが表示されます。
+    // 　空のままならバッジは非表示（以前のように永遠に [OFFLINE] と出ることはありません）。
+    // 　GoatCounter側の設定「Allow adding visitor counts on your website」をONにしてください。
+    // 　GitHub Pagesでもそのまま動作します（静的ページ内のfetchのみで完結）。
+    const GOATCOUNTER_CODE ="ea0c4734'';
+
+    if (!GOATCOUNTER_CODE) return;
+
     const counterBadge = document.createElement('div');
     counterBadge.style.cssText = 'position:fixed; bottom:62px; right:18px; background:rgba(10,12,22,0.85); border:1px solid #1e3a34; color:#6ee7b7; font-family:monospace; font-size:11px; padding:4px 9px; pointer-events:none; user-select:none; z-index:999900; letter-spacing:0.8px;';
-    counterBadge.textContent = 'VISITS: LOADING...';
+    counterBadge.textContent = 'VISITS: ...';
     document.body.appendChild(counterBadge);
 
-    // 無料カウントAPIからGitHub Pagesの実際の訪問者数を取得
-    fetch('https://counterapi.dev')
+    // 1) 閲覧を記録（count.js 相当：ビーコン送信）
+    const base = 'https://' + GOATCOUNTER_CODE + '.goatcounter.com';
+    const beacon = new Image();
+    beacon.src = base + '/count?p=' + encodeURIComponent(location.pathname || '/') + '&t=' + encodeURIComponent(document.title) + '&rnd=' + Math.random().toString(36).slice(2);
+
+    // 2) サイト全体の累計を取得（TOTAL。表示は最大4時間キャッシュされます）
+    fetch(base + '/counter/TOTAL.json')
         .then(res => res.json())
         .then(data => {
-            if (data && typeof data.count === 'number') {
-                const formatted = String(data.count).padStart(6, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-                counterBadge.textContent = 'VISITS: ' + formatted;
-            }
+            if (data && data.count) counterBadge.textContent = 'VISITS: ' + String(data.count).replace(/\s/g, '');
+            else counterBadge.remove();
         })
-        .catch(() => {
-            counterBadge.style.color = '#94a3b8';
-            counterBadge.style.borderColor = '#2d3452';
-            counterBadge.textContent = 'VISITS: [OFFLINE]';
-        });
+        .catch(() => counterBadge.remove());
 })();
 </script>
 
