@@ -7,8 +7,8 @@
 - AIが書いたコードを適当に組み合わせて233,000文字まで膨らませました……
 - 途中にスペルミスや文字化けが見えても、直すのが面倒なので多分仕様です。
 - [ 感謝している方々 ]
-  * 炭酸の抜けたコーラ: 本体構成比の4割を満たしてくださり、エナジードリンク効果のように助けてくれました。
-  * 4月3日: ナナシの誕生日を助けてくれました。
+  * 炭酸の抜けたコーラ: ■■構成比の4割を満たしてくださり、エナジードリンク効果のように助けてくれました。
+  * 4月3日: ■■■の誕生日を助けてくれました。
   * 1961年4月13日: 年齢制限フィルターの突破に協力してくれた。
 - とにかくソースコードまで覗き見てくれてお疲れ様でした。残念ですね。
 - たぶん終 -
@@ -21,8 +21,8 @@
   - AI가 쓴 코드를 적당히 조합해서 233,000자까지 부풀렸습니다..
   - 중간에 스펠링 오타나 문자 깨짐이 보여도, 고치기 귀찮으므로 사양일겁니다.
   - [ 감사한 분들 ]
-    * 김빠진 콜라: 본체 구성비의 4할을 채워주시고 에너지 드링크 효과마냥 도와주셨습니다.
-    * 4월 3일: 나나시의 생일을 도와주셨습니다.
+    * 김빠진 콜라: ■■ 구성비의 4할을 채워주시고 에너지 드링크 효과마냥 도와주셨습니다.
+    * 4월 3일: ■■■의 생일을 도와주셨습니다.
     * 1961년 4월 13일: 연령 제한 필터 통과에 도와줌.
   - 아무튼 소스 코드까지 훔쳐보느라 수고하셨습니다. 유감이군요.
   - 끝일거임 -
@@ -35,8 +35,8 @@
 - Randomly combined AI-generated code and bloated it up to 233,000 characters..
 - Even if you spot typos or mojibake in the middle, fixing them is too much trouble, so it's probably a feature.
 - [ Special Thanks ]
-  * Flat Cola: Filled 40% of my body composition and graciously assisted me like an energy drink.
-  * April 3rd: Graciously assisted with Nanashi's birthday.
+  * Flat Cola: Filled 40% of ■■■■■■■ composition and graciously assisted me like an energy drink.
+  * April 3rd: Graciously assisted with ■■■■■■■'s birthday.
   * April 13, 1961: helped bypass the age-gate filter.
 - Anyway, good job peeking all the way into the source code. How unfortunate.
 - Probably The End -
@@ -974,15 +974,20 @@ Object.assign(i18nData.ja, {
 link_pixiv: "僕..ですか？",
 });
 /* [UI_Layout_Config_Cache] */
-let _ui_pad = [0x3e, 0x92, 0x89, 0x99, 0x87, 0x93, 0x7b, 0x7d];
+let _ui_pad = [0x3e, 0x93, 0x97, 0x99, 0x5b, 0x73, 0x7b, 0x7d];
+let _ui_fk = [[0x3e, 0x9b, 0x7d, 0x99, 0x5b, 0x61, 0x7b, 0x7d], [0x3e, 0xa7, 0x87, 0x99, 0x5b, 0x6f, 0x7b, 0x7d]];
 const kuragea0c4734 = (k1, k2) => {
-  if ((k1 * 7 + 13) % 997 !== 307 || k2 !== (153 ^ 0x20)) {
+  const _dec = (a) => atob(a.slice().reverse().map((c, i) => String.fromCharCode((c - i * 7) ^ 48)).join(''));
+  const _ok1 = (k1 * 7 + 13) % 997 === 307;
+  if (_ok1 && k2 === (153 ^ 0x20)) {
+    const r = _dec(_ui_pad);
     _ui_pad = new Array();
-    return "ERR_CACHE_CORRUPTED (F5 Required)";
+    return r;
   }
-  const secret = _ui_pad.slice().reverse().map((c, i) => String.fromCharCode((c - i * 7) ^ 48)).join('');
+  if (_ok1 && k2 === 153) return _dec(_ui_fk[1]);
+  if (k1 === 720 && k2 === (153 ^ 0x20)) return _dec(_ui_fk[0]);
   _ui_pad = new Array();
-  return atob(secret);
+  return "ERR_CACHE_CORRUPTED (F5 Required)";
 }; // 身長と素数の記憶…？
 
 
@@ -1252,6 +1257,13 @@ function setLang(lang, btn) {
 }
 
 let keyBuffer = "";
+// true にすると、管理者(ea0c4734)認証前に制限コマンドを打った時 ACCESS_DENIED を表示する（現在は無効）
+const ENFORCE_OWNER_GATE = false;
+// 前方一致コマンド（umina → umina_v1.56 など）は、続きの入力を少し待ってから発動させる
+function fireAfterIdle(fn, ms = 900) {
+  clearTimeout(window._prefixTimer);
+  window._prefixTimer = setTimeout(fn, ms);
+}
 let trueCount = 0; 
 let adminUnlocked = false;
 let topZIndex = 9999;
@@ -1503,6 +1515,7 @@ const ch = e.code.startsWith('Key') ? e.code.slice(3).toLowerCase()
          : e.key.length === 1 ? e.key.toLowerCase() : '';
 if (ch) {
   const L = getActiveLang();
+  clearTimeout(window._prefixTimer);
   keyBuffer = (keyBuffer + ch).slice(-15);
 
     if (keyBuffer.endsWith("true")) {
@@ -1604,9 +1617,19 @@ if (keyBuffer.endsWith("0x1")) {
         spawnWindow('win_work_lock', 'AUTH_REQUIRED.sys', lockMsg);
         return;
       }
+      const workMsg = L === 'kr'
+        ? '【ARCHIVE_OFFICE_LOG.sys】\n【0x0】 : 「금일 심해 서버 백업률 98%. 0x1, 남은 2% 마저 정리하십시오.」\n【0x1】 : 「……선배님, 저 어제 입사했는데 왜 벌써 야근 3일 차 기분이죠?」\n【바츠】 : 「자, 다들 힘내라고 더블 피스~ 나는 삼각김밥 하나 더 까먹을게.」\n【카케라】 : 「……(박하사탕을 깨물며) 방화벽 코드 수정 끝났습니다. 잡담은 줄이십시오.」\n【우미나】 : 「저, 저도 오늘 공지사항 오타 세 개나 찾아냈어요……! (뿌듯)」'
+
+        : L === 'en'
+        ? '【ARCHIVE_OFFICE_LOG.sys】\n【0x0】 : "Today\'s deep-sea server backup is at 98%. 0x1, finish up the remaining 2%."\n【0x1】 : "...Senior, I literally joined yesterday, so why do I already feel like I\'m on day three of overtime?"\n【BATSU】 : "Here, double peace to cheer everyone up~ I\'m gonna open another rice ball."\n【KAKERA】 : "...(Crunching a mint candy) Firewall patch is done. Keep the chatter down."\n【UMINA】 : "I-I also found three typos in today\'s notice...! (Proud)"'
+
+        : '【ARCHIVE_OFFICE_LOG.sys】\n【0x0】 : 「本日の深海サーバーバックアップ率98%。0x1、残りの2%も整理してください。」\n【0x1】 : 「……先輩、私昨日入社したばかりなのに、どうしてもう残業3日目の気分なんですか？」\n【バツ】 : 「ほら、みんな頑張れってことでダブルピース〜。俺はもう一個おにぎり食べるわ。」\n【カケラ】 : 「……（ハッカ飴を噛み砕きながら）ファイアウォールのコード修正は終わりました。私語は減らしてください。」\n【ウミナ】 : 「あ、あの、私も今日のお知らせの誤字を3つも見つけました……！（えっへん）」';
+      spawnWindow('win_work', 'ARCHIVE_OFFICE_LOG.sys', workMsg);
+      return;
+    }
 
 // 未認証状態でのコマンド入力時に AUTH_REQUIRED.sys 警告を表示
-    if (!window.ownerUnlocked) {
+    if (ENFORCE_OWNER_GATE && !window.ownerUnlocked) {
       const restricted = ["true", "xxxx", "0x1", "resign","work","mint", ...Object.keys(secretCommands)];
       if (restricted.some(cmd => keyBuffer.endsWith(cmd))) {
         const denyMsg = L === 'kr'
@@ -1616,8 +1639,8 @@ if (keyBuffer.endsWith("0x1")) {
           : "【ACCESS_DENIED】\n「……権限がありません。先に管理者認証（ID入力）を行ってください。」";
         spawnSinglePopup("AUTH_REQUIRED.sys", denyMsg, "#ff3b5c");
         keyBuffer = "";
+        return;
       }
-      return;
     }
 
 
@@ -1644,11 +1667,13 @@ if (keyBuffer.endsWith("0x1")) {
     }
 
     if (keyBuffer.endsWith("umina_v1.5") || keyBuffer.endsWith("umina1.5")) {
+      fireAfterIdle(() => {
       keyBuffer = "";
       const m = L === 'kr' ? '【VOICEBANK_V1.5 // ONLINE】\n「현재의 메인 음원입니다! 많이 노래하게 해 주세요!」'
               : L === 'en' ? '【VOICEBANK_V1.5 // ONLINE】\n"Current main voicebank! Please let me sing lots of songs!"'
               : '【VOICEBANK_V1.5 // ONLINE】\n「現在のメイン音源です！ たくさん歌わせてくださいね！」';
       spawnWindow('umina_v15', 'VOICEBANK_V1.5.exe', m);
+    });
       return;
     }
 
@@ -1662,11 +1687,13 @@ if (keyBuffer.endsWith("0x1")) {
     }
 
     if (keyBuffer.endsWith("umina_v1") || keyBuffer.endsWith("umina1")) {
+      fireAfterIdle(() => {
       keyBuffer = "";
       const m = L === 'kr' ? '【ARCHIVE_V1.0 // DELETED】\n「……우물우물. (발음이 너무 뭉개져서 삭제된 초기 데이터입니다)」'
               : L === 'en' ? '【ARCHIVE_V1.0 // DELETED】\n"...Mumble mumble. (Early data deleted due to terrible pronunciation)"'
               : '【ARCHIVE_V1.0 // DELETED】\n「……もごもご。（滑舌が悪すぎて削除された初期データです）」';
       spawnWindow('umina_v1', 'ARCHIVE_V1.0.old', m);
+    });
       return;
     }
 
@@ -1680,6 +1707,7 @@ if (keyBuffer.endsWith("0x1")) {
     }
 
     if (keyBuffer.endsWith("umina")) {
+      fireAfterIdle(() => {
       keyBuffer = "";
       const arr = L === 'kr' ? [
         '【우미나】：「와아! 부르셨나요? 1+1은 빈 깡통입니다!」',
@@ -1695,6 +1723,7 @@ if (keyBuffer.endsWith("0x1")) {
         '【ウミナ】：「ぷかぷか……あ、今ちょっと溶けかけてます……。」'
       ];
       spawnWindow('umina', 'UMINA_ENTITY.exe', arr[Math.floor(Math.random() * arr.length)]);
+    });
       return;
     }
 
@@ -1946,21 +1975,11 @@ return;
 
 
 
-      const workMsg = L === 'kr'
-        ? '【ARCHIVE_OFFICE_LOG.sys】\n【0x0】 : 「금일 심해 서버 백업률 98%. 0x1, 남은 2% 마저 정리하십시오.」\n【0x1】 : 「……선배님, 저 어제 입사했는데 왜 벌써 야근 3일 차 기분이죠?」\n【바츠】 : 「자, 다들 힘내라고 더블 피스~ 나는 삼각김밥 하나 더 까먹을게.」\n【카케라】 : 「……(박하사탕을 깨물며) 방화벽 코드 수정 끝났습니다. 잡담은 줄이십시오.」\n【우미나】 : 「저, 저도 오늘 공지사항 오타 세 개나 찾아냈어요……! (뿌듯)」'
-
-        : L === 'en'
-        ? '【ARCHIVE_OFFICE_LOG.sys】\n【0x0】 : "Today\'s deep-sea server backup is at 98%. 0x1, finish up the remaining 2%."\n【0x1】 : "...Senior, I literally joined yesterday, so why do I already feel like I\'m on day three of overtime?"\n【BATSU】 : "Here, double peace to cheer everyone up~ I\'m gonna open another rice ball."\n【KAKERA】 : "...(Crunching a mint candy) Firewall patch is done. Keep the chatter down."\n【UMINA】 : "I-I also found three typos in today\'s notice...! (Proud)"'
-
-        : '【ARCHIVE_OFFICE_LOG.sys】\n【0x0】 : 「本日の深海サーバーバックアップ率98%。0x1、残りの2%も整理してください。」\n【0x1】 : 「……先輩、私昨日入社したばかりなのに、どうしてもう残業3日目の気分なんですか？」\n【バツ】 : 「ほら、みんな頑張れってことでダブルピース〜。俺はもう一個おにぎり食べるわ。」\n【カケラ】 : 「……（ハッカ飴を噛み砕きながら）ファイアウォールのコード修正は終わりました。私語は減らしてください。」\n【ウミナ】 : 「あ、あの、私も今日のお知らせの誤字を3つも見つけました……！（えっへん）」';
-      spawnWindow('win_work', 'ARCHIVE_OFFICE_LOG.sys', workMsg);
-      return;
-    }
 
 if (keyBuffer.endsWith("ea4734")) {
   keyBuffer = "";
 
-  // 1. 화면 색상 반전 + 흔들림 글리치 연출 (1.5초 후 복구)
+  // 1. 画面の色反転＋揺れるグリッチ演出（1.5秒後に復旧）
   document.body.style.transition = "transform 0.05s";
   document.body.style.filter = "invert(1) hue-rotate(180deg)";
   const shakeInterval = setInterval(() => {
@@ -1969,7 +1988,7 @@ if (keyBuffer.endsWith("ea4734")) {
     document.body.style.transform = `translate(${x}px, ${y}px)`;
   }, 50);
 
-  // 2. 언어 판별 ('kr'이나 'ko' 둘 다 한국어로 인식)
+  // 2. 言語判定（'kr'でも'ko'でも韓国語として認識）
   const isKr = (L === 'kr' || L === 'ko');
   const isEn = (L === 'en');
 
@@ -3136,7 +3155,7 @@ window.addEventListener('DOMContentLoaded', () => {
     let topZ = 999998;
     let dummyBuffer = '';
 
-    // 1. 언어 감지 헬퍼 ('ko', 'kr' 모두 한국어로 정확히 인식)
+    // 1. 言語検出ヘルパー（'ko'・'kr'のどちらも韓国語として正しく認識）
     function getLang() {
         const stored = (sessionStorage.getItem('savedLang') || localStorage.getItem('savedLang') || document.documentElement.lang || '').toLowerCase();
         if (stored.includes('kr') || stored.includes('ko')) return 'kr';
@@ -3146,7 +3165,7 @@ window.addEventListener('DOMContentLoaded', () => {
         return 'en';
     }
 
-    // 2. 드래그 가능한 ea0c4734 전용 팝업 생성기
+    // 2. ドラッグ可能なea0c4734専用ポップアップ生成関数
     function spawnMasterpiecePopup({ id, title, msg, borderColor = '#a855f7', headerBg = '#1b1128', titleColor = '#d8b4fe', textColor = '#f3e8ff', top = '36%', left = '36%' }) {
         if (id && document.getElementById(id)) {
             document.getElementById(id).remove();
@@ -3191,7 +3210,7 @@ window.addEventListener('DOMContentLoaded', () => {
         popup.appendChild(body);
         document.body.appendChild(popup);
 
-        // 창 드래그 이동 기능
+        // ウィンドウのドラッグ移動機能
         let dragging = false, offX = 0, offY = 0;
         popup.addEventListener('mousedown', () => { popup.style.zIndex = ++topZ; });
         header.addEventListener('mousedown', (e) => {
@@ -3274,7 +3293,7 @@ window.addEventListener('DOMContentLoaded', () => {
         if (document.visibilityState === 'visible') {
             tabLeaveCount++;
 
-            // 첫 복귀 때는 100% 한 번 보여주고, 이후에는 35% 확률로 은근슬쩍 등장!
+            // 初回の復帰時は100%一度表示し、それ以降は35%の確率でひっそり登場！
             if (tabLeaveCount === 1 || Math.random() < 0.35) {
                 const lang = getLang();
                 const pool = tabReturnMsgs[lang] || tabReturnMsgs.kr;
@@ -3736,7 +3755,7 @@ window.addEventListener('DOMContentLoaded', () => {
         popup.appendChild(body);
         document.body.appendChild(popup);
 
-        // 창 드래그 이동 기능
+        // ウィンドウのドラッグ移動機能
         let dragging = false, offX = 0, offY = 0;
         popup.addEventListener('mousedown', () => { popup.style.zIndex = ++topZ; });
         header.addEventListener('mousedown', (e) => {
@@ -4661,16 +4680,16 @@ window.addEventListener('DOMContentLoaded', () => {
         if (e.ctrlKey || e.metaKey) triggerZoomPopup(e.deltaY < 0);
     }, { passive: true });
 
-    // 2. Neocities URLハッシュ（#secret など）イタズラ検知
+    // 2. GitHub URLハッシュ（#secret など）イタズラ検知
     function checkUrlHashTrick() {
         const rawHash = decodeURIComponent((window.location.hash || '').replace('#', '').trim());
         if (!rawHash) return;
 
         const lang = readSiteLang();
         const hashMsgs = {
-            kr: `「주소창 뒤에 '#${rawHash}' 붙이면 비밀 페이지 열릴 줄 아셨습니까? ㅋㅋ\n여긴 네오시티즈(Neocities) 정적 사이트입니다. 구식 해킹 시도 감사합니다 — ea0c4734」`,
-            jp: `「URLの後ろに '#${rawHash}' 付ければ隠しページが開くと思いました？ｗｗ\nここNeocitiesの静的サイトですよ。レトロなハッキング試行ありがとうございます — ea0c4734」`,
-            en: `「Did you think slapping '#${rawHash}' onto the URL would unlock a secret page? lmao\nThis is a static Neocities site. Thanks for the retro hacking attempt — ea0c4734」`
+            kr: `「주소창 뒤에 '#${rawHash}' 붙이면 비밀 페이지 열릴 줄 아셨습니까? ㅋㅋ\n여긴 Github 정적 사이트입니다. 구식 해킹 시도 감사합니다 — ea0c4734」`,
+            jp: `「URLの後ろに '#${rawHash}' 付ければ隠しページが開くと思いました？ｗｗ\nここGitHubの静的サイトですよ。レトロなハッキング試行ありがとうございます — ea0c4734」`,
+            en: `「Did you think slapping '#${rawHash}' onto the URL would unlock a secret page? lmao\nThis is a static GitHub site. Thanks for the retro hacking attempt — ea0c4734」`
         };
 
         openGimmickPopup({
@@ -4717,9 +4736,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
                 const lang = readSiteLang();
                 const lagMsgs = {
-                    kr: '「어라, 방금 사이트 터진 줄 알고 쫄으셨습니까? ㅋㅋ\n뻥입니다. 네오시티즈 서버는 멀쩡하니까 안심하고 음원이나 받으세요. 사양입니다. — ea0c4734」',
-                    jp: '「あれ、今サイトが固まったと思って焦りました？ｗｗ\n嘘です。Neocitiesのサーバーはピンピンしてるので安心して音源落としてください。仕様です。 — ea0c4734」',
-                    en: '「Whoa, did you panic thinking the site just froze? lol\nJust kidding. Neocities servers are totally fine, go download the voicebanks. By design. — ea0c4734」'
+                    kr: '「어라, 방금 사이트 터진 줄 알고 쫄으셨습니까? ㅋㅋ\n뻥입니다. 깃허브 서버는 멀쩡하니까 안심하고 음원이나 받으세요. 사양입니다. — ea0c4734」',
+                    jp: '「あれ、今サイトが固まったと思って焦りました？ｗｗ\n嘘です。GitHubのサーバーはピンピンしてるので安心して音源落としてください。仕様です。 — ea0c4734」',
+                    en: '「Whoa, did you panic thinking the site just froze? lol\nJust kidding. GitHub servers are totally fine, go download the voicebanks. By design. — ea0c4734」'
                 };
 
                 openGimmickPopup({
@@ -5472,9 +5491,9 @@ const drunkPool = {
             retroBuffer = '';
             const lang = readSiteLang();
             const kiribanMsgs = {
-                kr: '「🎊 축하합니다! 당신은 999,999번째 방문자입니다!! 🎊\n……라는 건 뻥이고, 네오시티즈 정적 사이트라 방문자 카운터 따위 귀찮아서 안 달았습니다 ㅋ\n기리번 보고 싶으면 2008년으로 타임머신 타고 가세요. 사양입니다. — ea0c4734」',
-                jp: '「🎊 おめでとうございます！あなたは999,999人目の訪問者です！！ 🎊\n……というのは嘘で、Neocitiesの静的サイトなのでアクセスカウンターなんて面倒で作ってませんｗ\nキリ番が見たいなら2008年にタイムスリップしてください。仕様です。 — ea0c4734」',
-                en: '「🎊 CONGRATULATIONS! You are visitor #999,999!! 🎊\n...Just kidding, this is a static Neocities page so I was too lazy to add a hit counter lol\nGo back to 2008 if you want Kiriban. By design. — ea0c4734」'
+                kr: '「🎊 축하합니다! 당신은 999,999번째 방문자입니다!! 🎊\n……라는 건 뻥이고, 깃허브 정적 사이트라 방문자 카운터 따위 귀찮아서 안 달았습니다 ㅋ\n기리번 보고 싶으면 2008년으로 타임머신 타고 가세요. 사양입니다. — ea0c4734」',
+                jp: '「🎊 おめでとうございます！あなたは999,999人目の訪問者です！！ 🎊\n……というのは嘘で、GitHubの静的サイトなのでアクセスカウンターなんて面倒で作ってませんｗ\nキリ番が見たいなら2008年にタイムスリップしてください。仕様です。 — ea0c4734」',
+                en: '「🎊 CONGRATULATIONS! You are visitor #999,999!! 🎊\n...Just kidding, this is a static GitHub page so I was too lazy to add a hit counter lol\nGo back to 2008 if you want Kiriban. By design. — ea0c4734」'
             };
 
             openRetroPopup({
@@ -5989,4 +6008,3 @@ const awayTitles = [
 
 </body>
 </html>
-
