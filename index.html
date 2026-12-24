@@ -1262,8 +1262,9 @@ function spawnSinglePopup(title, msg, borderColor = "#ff3b5c") {
   popup.style.resize = 'both';
   popup.style.overflow = 'auto';
 
-    popup.style.left = '24px';
-  popup.style.top = '120px';
+
+  popup.style.left = Math.max(16, (window.innerWidth - 340) / 2) + 'px';
+  popup.style.top = Math.max(30, (window.innerHeight / 2) - 140) + 'px';
   popup.style.transform = 'none';
 
   popup.innerHTML = `
@@ -2027,10 +2028,19 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+/* ===== true コマンド: MEMZ 風 3 段階演出 (v2: 原作寄り) ======================
+   実画面キャプチャ→自己縮小コピーの「トンネル」, 矩形ブロック反転, 画面スライスずらし,
+   残り続けるエラーアイコン, 文字反転, Windows エラー音のスタッター再生 を再現。
+   アーカイブ風の窓・メモ帳ポップアップは全段階で維持。Esc で即中断・リセット。
+   1周目=1段階 / 2周目=2段階(+トンネル,揺れ,0x0ボックス増殖,検索窓) / 3周目=3段階(+崩壊→暗転→クラゲ)
+=========================================================================== */
 function triggerTrueEscalation(unused, L = 'jp') {
-  const trueCount = parseInt(sessionStorage.getItem('trueCount') || '0', 10); 
+  if (window._memzRunning) return;
+  window._memzRunning = true;
 
-// 0(1周目), 1(2周目), 2(3周目)
+  const trueCount = parseInt(sessionStorage.getItem('trueCount') || '0', 10);
+  const lvl = Math.min(trueCount, 2);   // 0,1,2
+  const stage = lvl + 1;                // 1,2,3
 
   const logsByStage = {
     jp: {
@@ -2053,123 +2063,532 @@ function triggerTrueEscalation(unused, L = 'jp') {
   };
 
   const langSet = logsByStage[L] || logsByStage.jp;
-  const crashLogs = langSet[trueCount >= 2 ? 2 : trueCount];
+  const crashLogs = langSet[lvl];
+  const lang = (L === 'kr' || L === 'en') ? L : 'jp';
+  const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-  let memzTunnelTimer = null;
-  let memzNotepadTimer = null;
+  const T = {
+    still: {
+      jp: ['まだこのコンピューターを使っていますか？', 'まだこのコンピューターを使っていますか？？ — 0x0', 'まだそこにいますか？'],
+      kr: ['아직도 이 컴퓨터를 쓰고 있습니까?', '아직도 이 컴퓨터를 쓰고 있습니까?? — 0x0', '아직 거기 계십니까?'],
+      en: ['Still using this computer?', 'Still using this computer?? — 0x0', 'Are you still there?']
+    },
+    umina: {
+      jp: ['ぷかぷか〜……おかえりなさい。', 'ぜんぶ、ゆめでしたよ。'],
+      kr: ['둥실둥실~……어서 오세요.', '전부, 꿈이었어요.'],
+      en: ['Bloop bloop~... welcome back.', 'It was all just a dream.']
+    },
+    reset: { jp: '元に戻す', kr: '원상 복구', en: 'Restore' },
+    search: {
+      jp: ['このPCから0x0アーカイブを消す方法', 'パソコン 画面 トンネルみたいに吸い込まれる', 'メモリ ダウンロード 増やす', 'まだこのコンピューターを使っていますか とは'],
+      kr: ['0x0 아카이브 삭제하는 법', '화면이 터널처럼 빨려 들어감 왜 이래', '램 다운로드 받는 법', '아직도 이 컴퓨터를 쓰고 있습니까 뜻'],
+      en: ['how to remove 0x0 archive', 'why is my screen falling into a tunnel', 'how to download more ram', 'still using this computer? meaning']
+    }
+  };
+  const stillMsgs = T.still[lang];
+  const boxTitles = ['0x0.exe', '0x0 — ERROR', '0x0000_0000.sys', 'STILL_HERE?.dll'];
+  const notepadMsgs = [
+    "YOUR COMPUTER HAS BEEN TRASHED BY THE 0x0 TROJAN.\n\nNow of course you think this is just a joke.\nIt is only an archive page, right?\n\nNow enjoy the jellyfish...",
+    "YOUR ARCHIVE HAS BEEN OVERWRITTEN BY 0x0.\n\nDo not attempt to close this terminal.\nAll sealed memories are now surfacing...",
+    "SYSTEM_NOTE.txt - 메모장\n----------------------------------------\n「……だから見るなと言ったのに。」\n「……그러니까 보지 말라고 했잖아요.」"
+  ];
 
-// 2周目（trueCount >= 1）以降の画面反転トンネル＆カーソル軌跡演出
-
-  if (trueCount >= 1) {
-    let tunnelStep = 0;
-    let mouseX = window.innerWidth / 2;
-    let mouseY = window.innerHeight / 2;
-    document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
-
-    const bgTunnel = document.createElement('div');
-    bgTunnel.style.cssText = 'position:fixed; inset:0; pointer-events:none; z-index:99997; overflow:hidden;';
-    document.body.appendChild(bgTunnel);
-
-    const tunnelBox = document.createElement('div');
-    tunnelBox.style.cssText = 'position:fixed; inset:0; pointer-events:none; z-index:99998; overflow:hidden;';
-    document.body.appendChild(tunnelBox);
-
-    memzTunnelTimer = setInterval(() => {
-      tunnelStep++;
-      const layer = document.createElement('div');
-      layer.style.cssText = `
-        position: absolute; inset: 0;
-        transform: scale(0.88);
-        background: rgba(11, 13, 16, 0.55);
-        border: 1px solid rgba(157, 142, 199, 0.6);
-        filter: invert(${tunnelStep % 2 === 0 ? 1 : 0}) contrast(160%);
-      `;
-      const mainEl = document.getElementById('mainContent');
-      const prevFrame = bgTunnel.lastChild ? bgTunnel.lastChild.outerHTML : (mainEl ? mainEl.innerHTML : '');
-      const currentWins = Array.from(document.querySelectorAll('.err-popup, .memz-note')).slice(-12).map(w => w.outerHTML).join('');
-      layer.innerHTML = prevFrame + currentWins;
-      bgTunnel.appendChild(layer);
-      while (bgTunnel.children.length > 2) bgTunnel.removeChild(bgTunnel.firstChild);
-
-      const icon = document.createElement('div');
-      icon.innerText = '⚠️';
-      icon.style.cssText = `position:absolute; left:${mouseX - 18}px; top:${mouseY - 18}px; font-size:38px; filter:drop-shadow(2px 2px 0 #000);`;
-      tunnelBox.appendChild(icon);
-      while (tunnelBox.children.length > 45) tunnelBox.removeChild(tunnelBox.firstChild);
-    }, 75);
-
-    const notepadMsgs = [
-      "YOUR ARCHIVE HAS BEEN OVERWRITTEN BY 0x0.\n\nDo not attempt to close this terminal.\nAll sealed memories are now surfacing...",
-      "Google Search:\n> how to delete 0x0 archive\n> why is my screen falling into a tunnel\n> abyss depth 10900m error",
-      "SYSTEM_NOTE.txt - 메모장\n----------------------------------------\n「……だから見るなと言ったのに。」\n「……그러니까 보지 말라고 했잖아요.」"
-    ];
-
-    let noteIdx = 0;
-    memzNotepadTimer = setInterval(() => {
-      const note = document.createElement('div');
-      note.className = 'memz-note';
-      note.style.cssText = `
-        position: fixed; top: ${Math.floor(Math.random() * 55) + 5}%; left: ${Math.floor(Math.random() * 50) + 5}%;
-        width: 440px; max-width: 85vw; background: #ffffff; color: #000000;
-        border: 1px solid #888; box-shadow: 4px 4px 12px rgba(0,0,0,0.65);
-        font-family: 'Consolas', 'Malgun Gothic', monospace; z-index: 99999;
-      `;
-
-      note.innerHTML = `
-        <div style="background:#e5e7eb; color:#111; font-size:11px; padding:4px 8px; border-bottom:1px solid #ccc; display:flex; justify-content:space-between;">
-          <span>README_0x0.txt - Notepad</span><span>_ □ X</span>
-        </div>
-        <pre style="margin:0; padding:12px; font-size:12px; white-space:pre-wrap; line-height:1.5; font-family:inherit;">${notepadMsgs[noteIdx % notepadMsgs.length]}</pre>
-      `;
-      document.body.appendChild(note);
-      noteIdx++;
-    }, 650);
+  // ---- 共通スタイル ----
+  if (!document.getElementById('memz-style')) {
+    const st = document.createElement('style');
+    st.id = 'memz-style';
+    st.textContent = `
+@keyframes memzShake{0%{transform:translate(0,0)}10%{transform:translate(-9px,4px) rotate(-.4deg)}20%{transform:translate(8px,-6px) rotate(.5deg)}30%{transform:translate(-6px,-8px)}40%{transform:translate(10px,5px) rotate(-.3deg)}50%{transform:translate(-8px,7px)}60%{transform:translate(6px,-4px) rotate(.4deg)}70%{transform:translate(-10px,-3px)}80%{transform:translate(7px,8px)}90%{transform:translate(-5px,-7px)}100%{transform:translate(0,0)}}
+.memz-shake{animation:memzShake .45s linear infinite}
+@keyframes memzWarp{0%{filter:hue-rotate(0) contrast(1.2) blur(0);transform:skewX(0) scale(1)}20%{filter:hue-rotate(80deg) contrast(1.8) blur(1px);transform:skewX(6deg) scale(1.03,.97)}40%{filter:hue-rotate(200deg) saturate(3) blur(0);transform:skewX(-8deg) scale(.97,1.04)}60%{filter:invert(1) hue-rotate(120deg) blur(2px);transform:skewY(3deg) scale(1.05)}80%{filter:hue-rotate(300deg) contrast(2) blur(0);transform:skewX(10deg) scale(.95,1.06)}100%{filter:hue-rotate(360deg) blur(0);transform:skewX(0) scale(1)}}
+.memz-warp{animation:memzWarp 1.8s linear infinite}
+.memz-ring{position:fixed;inset:0;pointer-events:none;z-index:50000;border:3px solid rgba(157,142,199,.9);backdrop-filter:invert(1) hue-rotate(40deg);-webkit-backdrop-filter:invert(1) hue-rotate(40deg);animation:memzRing 2.8s linear infinite}
+@keyframes memzRing{from{transform:scale(1.02);opacity:.95}to{transform:scale(.04);opacity:.1}}
+.memz-inv{position:fixed;pointer-events:none;z-index:2147482500;backdrop-filter:invert(1);-webkit-backdrop-filter:invert(1)}
+.memz-bar{position:fixed;left:0;width:100%;pointer-events:none;z-index:2147482000;mix-blend-mode:difference;background:#fff}
+.memz-search{position:fixed;width:400px;max-width:86vw;background:#fff;color:#202124;border:1px solid #888;box-shadow:4px 4px 14px rgba(0,0,0,.6);font-family:'Segoe UI','Malgun Gothic',sans-serif;font-size:13px}
+.memz-search .sb-title{background:#dee1e6;padding:4px 8px;display:flex;justify-content:space-between;font-size:11px;color:#333}
+.memz-search .sb-addr{background:#f1f3f4;margin:6px;padding:4px 10px;border-radius:12px;font-size:11px;color:#5f6368}
+.memz-search .sb-q{margin:6px;padding:8px 12px;border:1px solid #dfe1e5;border-radius:18px;min-height:18px;word-break:break-all}
+.memz-search .sb-r{margin:8px 12px 12px}.memz-search .sb-r i{display:block;height:8px;background:#e8eaed;margin:7px 0;border-radius:3px}
+#memz-end{position:fixed;inset:0;background:#000;z-index:2147483500;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 1.4s ease;overflow:hidden;font-family:'Malgun Gothic','Yu Gothic',monospace;color:#e9e4ff}
+#memz-end.on{opacity:1}
+.memz-jelly{position:absolute;animation:memzBob 5s ease-in-out infinite,memzHue 7s linear infinite;pointer-events:none}
+@keyframes memzBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+@keyframes memzHue{from{filter:hue-rotate(0deg) drop-shadow(0 0 18px rgba(180,140,255,.7))}to{filter:hue-rotate(360deg) drop-shadow(0 0 18px rgba(180,140,255,.7))}}
+.memz-tent{transform-box:fill-box;transform-origin:50% 0;animation:memzSway 2.6s ease-in-out infinite}
+@keyframes memzSway{0%,100%{transform:skewX(-7deg)}50%{transform:skewX(7deg)}}
+.memz-bell{transform-box:fill-box;transform-origin:50% 100%;animation:memzPulse 2.6s ease-in-out infinite}
+@keyframes memzPulse{0%,100%{transform:scale(1,1)}50%{transform:scale(1.06,.92)}}
+#memz-end .memz-cap{opacity:0;transition:opacity 2s ease;text-align:center;line-height:1.9;font-size:16px;margin-top:22px;z-index:2;padding:0 16px}
+#memz-end .memz-cap.on{opacity:1}
+#memz-end .memz-btn{opacity:0;transition:opacity 1.5s ease;margin-top:26px;z-index:2;background:transparent;border:1px solid #9d8ec7;color:#d9d2f5;padding:8px 22px;font-family:inherit;font-size:14px;cursor:pointer;letter-spacing:.08em}
+#memz-end .memz-btn.on{opacity:1}
+#memz-end .memz-btn:hover{background:#9d8ec7;color:#0b0912}
+`;
+    document.head.appendChild(st);
   }
 
-// 高速エラーウィンドウ生成（count > 75 で致命的警告へ移行）
-  let count = 0;
-  const maxCount = trueCount === 0 ? 40 : trueCount === 1 ? 56 : 88;
-  const floodInterval = setInterval(() => {
-    if (count >= maxCount) {
-      clearInterval(floodInterval);
-      return;
-    }
+  // ---- 後始末管理 ----
+  const timers = [];
+  const addTimer = (fn, ms) => { const t = setInterval(fn, ms); timers.push(t); return t; };
+  const addTimeout = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const root = document.documentElement;
+  let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+  const onMove = (e) => { mx = e.clientX; my = e.clientY; };
+  document.addEventListener('mousemove', onMove);
+  const onTouch = (e) => { if (e.touches && e.touches[0]) { mx = e.touches[0].clientX; my = e.touches[0].clientY; } };
+  document.addEventListener('touchmove', onTouch, { passive: true });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { sessionStorage.clear(); location.reload(); }
+  });
+  function stopTimers() { timers.splice(0).forEach(t => { clearInterval(t); clearTimeout(t); }); }
 
-    for (let b = 0; b < 2; b++) {
+  // ======== Web Audio: Windows エラー音 + スタッター(同じ音を切り刻んで再トリガー) ========
+  let ac = null, master = null;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      ac = new AC();
+      if (ac.state === 'suspended') ac.resume();
+      master = ac.createGain();
+      master.gain.value = 0.5;
+      master.connect(ac.destination);
+    }
+  } catch (e) { ac = null; }
+  function tone(freq, dur, type, vol, when) {
+    if (!ac) return;
+    const t = ac.currentTime + (when || 0);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  // 「ドン↘」と下がる 2 音のエラー音 (合成による近似)
+  function winError(pitch, vol) {
+    const p = pitch || 1, v = vol || 0.07;
+    tone(988 * p, 0.16, 'triangle', v, 0);
+    tone(1480 * p, 0.12, 'sine', v * 0.45, 0);
+    tone(740 * p, 0.3, 'triangle', v, 0.12);
+    tone(1110 * p, 0.2, 'sine', v * 0.4, 0.12);
+  }
+  // 同じ音の頭だけを短い間隔で何度も再生し直す → 原作のような「ジジジッ」という途切れ
+  function stutter(n, base, vol) {
+    if (!ac) return;
+    let when = 0;
+    for (let i = 0; i < n; i++) {
+      const f = base * (Math.random() < 0.3 ? rnd(0.7, 1.5) : 1);
+      tone(f, rnd(0.02, 0.045), Math.random() < 0.5 ? 'square' : 'sawtooth', vol || 0.045, when);
+      when += rnd(0.018, 0.05);
+    }
+  }
+  if (stage === 1) {
+    addTimer(() => { if (Math.random() < 0.6) winError(1, 0.06); else stutter(Math.floor(rnd(3, 7)), 988, 0.04); }, 900);
+  } else if (stage === 2) {
+    addTimer(() => {
+      if (Math.random() < 0.5) winError(rnd(0.7, 1.6), 0.07); else stutter(Math.floor(rnd(4, 10)), rnd(600, 1400), 0.045);
+    }, 380);
+  }
+
+  // ======== 画面キャプチャ → キャンバス (トンネル / スライスずらし) ========
+  let cv = null, cx = null, snapBusy = false, snapImg = null, hasDrawn = false, snapFails = 0;
+  const inset = () => [Math.round(cv.width * 0.04), Math.round(cv.height * 0.04)];
+  function takeSnap() {
+    return new Promise((resolve) => {
+      try {
+        const w = window.innerWidth, h = window.innerHeight;
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('script,canvas,.memz-fx,.memz-ring,#memz-end,noscript,iframe,video,audio').forEach(n => n.remove());
+        const body = clone.querySelector('body');
+        if (body) { body.style.margin = '0'; if (window.scrollY > 0) body.style.transform = 'translateY(' + (-window.scrollY) + 'px)'; }
+        clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+        clone.style.cssText += ';width:' + w + 'px;height:' + h + 'px;overflow:hidden;filter:none;';
+        const xml = new XMLSerializer().serializeToString(clone);
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject x="0" y="0" width="' + w + '" height="' + h + '">' + xml + '</foreignObject></svg>';
+        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+        const img = new Image();
+        const to = setTimeout(() => { URL.revokeObjectURL(url); resolve(null); }, 3500);
+        img.onload = () => { clearTimeout(to); URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { clearTimeout(to); URL.revokeObjectURL(url); resolve(null); };
+        img.src = url;
+      } catch (e) { resolve(null); }
+    });
+  }
+  function refreshSnap() {
+    if (snapBusy || !cv) return;
+    snapBusy = true;
+    takeSnap().then((img) => {
+      snapBusy = false;
+      if (!img) { snapFails++; return; }
+      snapImg = img;
+      if (!hasDrawn) { cx.drawImage(img, 0, 0, cv.width, cv.height); hasDrawn = true; }
+      else {   // 外周だけ最新の画面に更新 (内側のトンネルはそのまま残る)
+        const [ix, iy] = inset();
+        cx.save(); cx.beginPath(); cx.rect(0, 0, cv.width, cv.height); cx.rect(ix, iy, cv.width - 2 * ix, cv.height - 2 * iy);
+        cx.clip('evenodd'); cx.drawImage(img, 0, 0, cv.width, cv.height); cx.restore();
+      }
+    }).catch(() => { snapBusy = false; snapFails++; });
+  }
+  function tunnelTick() {   // StretchBlt(自分自身) 相当: 画面全体を少し縮めて中央に重ね描き
+    if (!hasDrawn) return;
+    const [ix, iy] = inset();
+    cx.drawImage(cv, 0, 0, cv.width, cv.height, ix, iy, cv.width - 2 * ix, cv.height - 2 * iy);
+  }
+  function sliceGlitch() {  // BitBlt(同一画面) 相当: 横帯を切り取ってずらす
+    if (!hasDrawn) return;
+    const n = 1 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) {
+      const sh = Math.floor(rnd(8, 90)), sy = Math.floor(rnd(0, cv.height - sh)), dx = Math.floor(rnd(-140, 140));
+      cx.drawImage(cv, 0, sy, cv.width, sh, dx, sy, cv.width, sh);
+    }
+  }
+  function invBlock() {   // 矩形ブロック反転 (実画面を backdrop-filter で反転)
+    const w = rnd(0.15, 0.6) * window.innerWidth, h = rnd(0.12, 0.5) * window.innerHeight;
+    const d = document.createElement('div');
+    d.className = 'memz-inv memz-fx';
+    d.style.cssText = `left:${rnd(0, window.innerWidth - w)}px;top:${rnd(0, window.innerHeight - h)}px;width:${w}px;height:${h}px;`;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), rnd(120, 300));
+  }
+
+  // ======== 残り続けるエラーアイコン (カーソル周り + ランダム位置) ========
+  const ic = document.createElement('canvas');
+  ic.className = 'memz-fx';
+  ic.width = window.innerWidth; ic.height = window.innerHeight;
+  ic.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000;';
+  document.body.appendChild(ic);
+  const icx = ic.getContext('2d');
+  function drawIcon(kind, x, y) {
+    const c = icx; c.save(); c.translate(x - 16, y - 16);
+    if (kind === 'warn') {
+      c.beginPath(); c.moveTo(16, 2); c.lineTo(30, 29); c.lineTo(2, 29); c.closePath();
+      c.fillStyle = '#f7d21e'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#6b5200'; c.stroke();
+      c.fillStyle = '#111'; c.fillRect(14.5, 11, 3, 10); c.fillRect(14.5, 23, 3, 3);
+    } else if (kind === 'info') {
+      c.beginPath(); c.arc(16, 16, 14, 0, 7); c.fillStyle = '#2b6fd6'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke();
+      c.fillStyle = '#fff'; c.fillRect(14.5, 14, 3, 10); c.fillRect(14.5, 8, 3, 3);
+    } else if (kind === 'ask') {
+      c.beginPath(); c.arc(16, 16, 14, 0, 7); c.fillStyle = '#2b6fd6'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke();
+      c.fillStyle = '#fff'; c.font = 'bold 20px sans-serif'; c.textAlign = 'center'; c.fillText('?', 16, 23);
+    } else {
+      c.beginPath(); c.arc(16, 16, 14, 0, 7); c.fillStyle = '#d9261c'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke();
+      c.lineWidth = 4; c.strokeStyle = '#fff'; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(10, 10); c.lineTo(22, 22); c.moveTo(22, 10); c.lineTo(10, 22); c.stroke();
+    }
+    c.restore();
+  }
+  addTimer(() => drawIcon('error', mx, my), 28);                                     // カーソルに付いて回る
+  addTimer(() => drawIcon(pick(['warn', 'error', 'info', 'ask']), rnd(20, ic.width - 20), rnd(20, ic.height - 20)), [1200, 520, 220][lvl]);
+
+  // ======== 窓 (統合ポップアップ経由) ========
+  const spawnErr = (title, msg, o) => spawnWindow(null, title, msg, Object.assign({ text: true, scatter: true }, o));
+  let count = 0;
+  const floodMs = [130, 55, 16][lvl];
+  const batch = [1, 2, 2][lvl];
+  const maxCount = [40, 60, 96][lvl];
+  const floodTimer = addTimer(() => {
+    if (count >= maxCount) { clearInterval(floodTimer); return; }
+    for (let b = 0; b < batch; b++) {
       const item = crashLogs[count % crashLogs.length];
-      const isCrit = count > 75 || trueCount >= 2;
-      const popup = document.createElement('div');
-      popup.className = 'err-popup';
-      popup.style.zIndex = 99990 + count;
-      popup.style.width = '340px';
-      popup.style.left = (Math.floor(Math.random() * 82) - 2) + '%';
-      popup.style.top = (Math.floor(Math.random() * 88) - 2) + '%';
-      popup.style.backgroundColor = isCrit ? '#8b0000' : '#08080c';
-      popup.style.borderColor = isCrit ? '#ff4d4d' : '#ffffff';
-      popup.innerHTML = `
-        <div class="err-header" style="background:${isCrit ? '#4a0000' : '#1c1c24'}; color:#fff; border-bottom-color:${isCrit ? '#ff4d4d' : '#fff'};">
-          <span>${item.split(' — ')[0]}</span><span>X</span>
-        </div>
-        <div class="err-body" style="color:#fff; font-weight:${isCrit ? 'bold' : 'normal'};">${item.split(' — ')[1] || item}</div>
-      `;
-      document.body.appendChild(popup);
+      const isCrit = count > 75 || stage === 3;
+      spawnErr(item.split(' — ')[0], item.split(' — ')[1] || item, {
+        width: 340,
+        bg: isCrit ? '#8b0000' : '#08080c',
+        borderColor: isCrit ? '#ff4d4d' : '#ffffff',
+        headerBg: isCrit ? '#4a0000' : '#1c1c24',
+        titleColor: '#fff', textColor: '#fff', bold: isCrit
+      });
       count++;
     }
-  }, 15);
+  }, floodMs);
 
-  setTimeout(() => {
-    clearInterval(floodInterval);
-    if (memzTunnelTimer) clearInterval(memzTunnelTimer);
-    if (memzNotepadTimer) clearInterval(memzNotepadTimer);
+  // メモ帳ポップアップ (全段階 / 段階が上がるほど速く)
+  let noteIdx = 0;
+  const notes = [];
+  function spawnNote() {
+    const note = document.createElement('div');
+    note.className = 'memz-note';
+    note.dataset.safe = 'true';
+    note.style.cssText = `position:fixed; top:${Math.floor(Math.random() * 55) + 5}%; left:${Math.floor(Math.random() * 50) + 5}%; width:440px; max-width:85vw; background:#ffffff; color:#000000; border:1px solid #888; box-shadow:4px 4px 12px rgba(0,0,0,0.65); font-family:'Consolas','Malgun Gothic',monospace; z-index:${++topZIndex};`;
+    note.innerHTML = `
+      <div style="background:#e5e7eb; color:#111; font-size:11px; padding:4px 8px; border-bottom:1px solid #ccc; display:flex; justify-content:space-between;">
+        <span>README_0x0.txt - Notepad</span><span class="memz-note-x" style="cursor:pointer;">_ □ X</span>
+      </div>
+      <pre style="margin:0; padding:12px; font-size:12px; white-space:pre-wrap; line-height:1.5; font-family:inherit;"></pre>`;
+    note.querySelector('pre').textContent = notepadMsgs[noteIdx % notepadMsgs.length];
+    note.querySelector('.memz-note-x').addEventListener('click', () => note.remove());
+    document.body.appendChild(note);
+    notes.push(note);
+    if (notes.length > 26) { const old = notes.shift(); if (old) old.remove(); }
+    noteIdx++;
+  }
+  spawnNote();
+  addTimer(spawnNote, [1100, 650, 330][lvl]);
 
-    if (trueCount >= 2) {
-      sessionStorage.clear();
-    } else {
+  // 検索窓 (原作の「how to remove MEMZ」系): 1文字ずつ打ち込まれる
+  const searches = [];
+  function spawnSearch() {
+    const q = pick(T.search[lang]);
+    const w = document.createElement('div');
+    w.className = 'memz-search';
+    w.dataset.safe = 'true';
+    w.style.cssText = `top:${Math.floor(Math.random() * 55) + 5}%; left:${Math.floor(Math.random() * 55) + 3}%; z-index:${++topZIndex};`;
+    w.innerHTML = `<div class="sb-title"><span>Search - 0x0 Browser</span><span class="sb-x" style="cursor:pointer;">_ □ X</span></div>
+      <div class="sb-addr">https://search.0x0/?q=</div><div class="sb-q"></div>
+      <div class="sb-r"><i style="width:90%"></i><i style="width:70%"></i><i style="width:82%"></i><i style="width:55%"></i></div>`;
+    w.querySelector('.sb-x').addEventListener('click', () => w.remove());
+    document.body.appendChild(w);
+    searches.push(w);
+    if (searches.length > 8) { const o = searches.shift(); if (o) o.remove(); }
+    const qEl = w.querySelector('.sb-q'); let i = 0;
+    const t = setInterval(() => { i++; qEl.textContent = q.slice(0, i) + (i < q.length ? '|' : ''); if (i >= q.length) clearInterval(t); }, 55);
+    timers.push(t);
+  }
+
+  // ---- [1段階] 反転 (全画面フラッシュ + 矩形ブロック) ----
+  if (!calm) {
+    addTimer(() => {
+      if (Math.random() < 0.85) { root.style.filter = 'invert(1)'; setTimeout(() => { root.style.filter = ''; }, [130, 110, 90][lvl]); }
+    }, [1700, 1000, 560][lvl]);
+    addTimer(() => { if (Math.random() < 0.7) invBlock(); }, [1100, 600, 350][lvl]);
+  }
+
+  // ---- [2段階] 実画面トンネル + 揺れ + 0x0 ボックス増殖 + 検索窓 ----
+  const shakeTargets = Array.from(document.body.children).filter(el =>
+    !/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(el.tagName) &&
+    !el.classList.contains('err-popup') && !el.classList.contains('memz-note') && !el.classList.contains('memz-search') &&
+    !el.classList.contains('memz-fx') && !(el.id || '').startsWith('memz') && !el.dataset.safe);
+  let fallbackRings = false;
+  function useFallbackRings() {
+    if (fallbackRings) return; fallbackRings = true;
+    for (let i = 0; i < 7; i++) {
+      const ring = document.createElement('div');
+      ring.className = 'memz-ring memz-fx';
+      ring.style.animationDelay = (-i * 0.4) + 's';
+      if (calm) { ring.style.animation = 'none'; ring.style.transform = 'scale(' + (1 - i * 0.12) + ')'; }
+      document.body.appendChild(ring);
+    }
+  }
+
+  if (stage >= 2) {
+    cv = document.createElement('canvas');
+    cv.className = 'memz-fx';
+    cv.width = window.innerWidth; cv.height = window.innerHeight;
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:5000;';
+    document.body.appendChild(cv);
+    cx = cv.getContext('2d');
+    refreshSnap();
+    addTimer(refreshSnap, 1000);
+    addTimer(() => { if (calm) return; tunnelTick(); }, stage === 3 ? 90 : 120);
+    if (calm) addTimeout(() => { tunnelTick(); tunnelTick(); tunnelTick(); }, 1500);
+    addTimeout(() => { if (!hasDrawn) useFallbackRings(); }, 3000);   // キャプチャ不可の環境では従来風リングに切替
+
+    if (!calm) shakeTargets.forEach(el => el.classList.add('memz-shake'));
+
+    const boxes = [];
+    addTimer(() => {
+      const n = stage === 3 ? 2 : 1 + (Math.random() < 0.5 ? 1 : 0);
+      for (let i = 0; i < n; i++) {
+        const w = spawnErr(pick(boxTitles), (Math.random() < 0.5 ? '✖ ' : '⚠ ') + pick(stillMsgs), {
+          width: 270, bg: '#0b0b10', borderColor: '#ff4d4d', headerBg: '#2a0a0a', titleColor: '#ffb3b3', textColor: '#ffffff', bold: true
+        });
+        boxes.push(w);
+        if (boxes.length > (stage === 3 ? 110 : 70)) { const o = boxes.shift(); if (o) o.remove(); }
+      }
+    }, stage === 3 ? 90 : 220);
+    addTimer(spawnSearch, stage === 3 ? 900 : 1500);
+    if (!calm) addTimer(() => { if (Math.random() < 0.5) sliceGlitch(); }, 420);
+  }
+
+  // ---- [3段階] 文字反転/崩壊 + 画面歪み + 極限サウンド → 暗転 → クラゲ ----
+  const brokenChars = ['舛','ﾛ','牆','犂','縺','ゅ','ｓ','繝','ｻ','繧','ｧ','・','□','■','뷁','궭','뛟','쉣','뚧','퀭','쀍','꿻','뜛','뻙','譛','ｪ','蜿','悶','ｦ','譁','ｭ','蟄','励','ｱ'];
+  const t0 = Date.now();
+  const climaxMs = 11000;
+  if (stage === 3) {
+    if (!calm) shakeTargets.forEach(el => el.classList.add('memz-warp'));
+
+    const textNodes = [];
+    shakeTargets.forEach(root0 => {
+      const tw = document.createTreeWalker(root0, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) => (n.nodeValue.trim().length > 1 && !/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))
+          ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+      });
+      let n; while ((n = tw.nextNode()) && textNodes.length < 900) textNodes.push(n);
+    });
+    const originals = new Map();
+    const scramble = (s, p) => Array.from(s).map(c => (c.trim() && Math.random() < p) ? pick(brokenChars) : c).join('');
+    addTimer(() => {
+      const prog = Math.min(1, (Date.now() - t0) / climaxMs);
+      for (let i = 0; i < 10 && textNodes.length; i++) {
+        const n = pick(textNodes);
+        if (!originals.has(n)) originals.set(n, n.nodeValue);
+        const o = originals.get(n);
+        // 原作の「テキスト反転」を主体に、一部を文字化けさせる
+        n.nodeValue = Math.random() < 0.55 ? Array.from(o).reverse().join('') : scramble(o, 0.15 + prog * 0.6);
+      }
+    }, 90);
+
+    const flipped = [];
+    addTimer(() => {
+      const cands = shakeTargets.flatMap(r => Array.from(r.querySelectorAll('h1,h2,h3,h4,p,span,a,button,li,.card-title,.card-desc')));
+      for (let i = 0; i < 3 && cands.length; i++) {
+        const el = pick(cands);
+        if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
+        el.style.transition = 'transform .15s';
+        el.style.transform = Math.random() < 0.5 ? 'scaleY(-1)' : 'rotate(180deg)';
+        flipped.push(el);
+        if (flipped.length > 48) { const f = flipped.shift(); if (f) f.style.transform = ''; }
+      }
+    }, 260);
+
+    // スライスずらしを激しく + 保険用グリッチバー
+    if (!calm) {
+      addTimer(sliceGlitch, 110);
+      addTimer(() => {
+        if (hasDrawn) return;
+        for (let i = 0; i < 3; i++) {
+          const bar = document.createElement('div');
+          bar.className = 'memz-bar memz-fx';
+          bar.style.cssText = `top:${rnd(0, 96)}%;height:${rnd(4, 38)}px;transform:translateX(${rnd(-40, 40)}px);opacity:${rnd(0.25, 0.7)}`;
+          document.body.appendChild(bar);
+          setTimeout(() => bar.remove(), 110);
+        }
+      }, 180);
+    }
+
+    // 極限サウンド: エラー音の連打 + スタッターが進行とともに高速・高音化
+    addTimer(() => {
+      const prog = Math.min(1, (Date.now() - t0) / climaxMs);
+      stutter(Math.floor(rnd(2, 6)), rnd(200, 800 + prog * 1800), 0.045);
+    }, 70);
+    addTimer(() => {
+      const prog = Math.min(1, (Date.now() - t0) / climaxMs);
+      winError(rnd(0.5, 1.2 + prog), 0.08);
+    }, 260);
+  }
+
+  // ---- 終了処理 ----
+  function normalEnd() {
+    stopTimers();
+    root.style.filter = '';
+    if (stage < 3) {
       sessionStorage.setItem('trueCount', String(trueCount + 1));
       sessionStorage.setItem('trueJustReloaded', '1');
+      location.reload();
     }
-    location.reload();
-  }, 9500);
+  }
+
+  // ---- 엔딩: MEMZ 부팅 화면 풍 (검은 화면 + DOS 문구 + 8비트 도트 비행체/무지개 꼬리) ----
+  function endSequence() {
+    stopTimers();
+    root.style.filter = '';
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('touchmove', onTouch);
+    if (ac && master) master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.1);
+    document.documentElement.style.overflow = 'hidden';
+    sessionStorage.clear();   // 복구는 F5 (새로고침) 로 충분
+
+    const end = document.createElement('div');
+    end.id = 'memz-end';
+    end.dataset.safe = 'true';
+    end.style.cssText = 'display:block;background:#000000;';
+    const P = 4;                                   // 도트 1칸 = 4px
+    const cw = Math.ceil(window.innerWidth / P), ch = Math.ceil(window.innerHeight / P);
+    const cvs = document.createElement('canvas');
+    cvs.width = cw; cvs.height = ch;
+    cvs.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;';
+    end.appendChild(cvs);
+    const boot = document.createElement('pre');
+    boot.style.cssText = "position:absolute;left:0;top:0;margin:0;padding:14px 18px;z-index:2;background:#000;color:#fff;font:18px/1.45 'Courier New','Lucida Console',monospace;white-space:pre-wrap;letter-spacing:0;";
+    end.appendChild(boot);
+    document.body.appendChild(end);
+    void end.offsetWidth;
+    end.classList.add('on');
+
+    // 상단 부팅 실패 문구 (DOS 풍 타이핑 + 깜빡이는 커서)
+    const bootText = 'Your computer has been trashed by @ea0c4734.\nIt will never boot again. Now enjoy the Umina!!\n';
+    let bi = 0;
+    setTimeout(() => {
+      const bt = setInterval(() => {
+        bi++;
+        boot.textContent = bootText.slice(0, bi);
+        if (bi >= bootText.length) {
+          clearInterval(bt);
+          setInterval(() => { boot.textContent = bootText + (Math.floor(Date.now() / 500) % 2 ? '_' : ' '); }, 250);
+        }
+      }, 38);
+    }, 1500);
+
+    // 도트 스프라이트(오리지널 해파리 '우미나') + 6색 무지개 물결 꼬리
+    const rows = [
+      '....oooooooo....', '..oowwcccccvoo..', '.owwcccccccccvo.', '.owcccccccccccvo',
+      'owccccccccccccvo', 'occcccccccccccvo', 'occcccccccccvvvo', '.ovvvvvvvvvvvvvo', '..oooooooooooo..'
+    ];
+    const pal = { o: '#1a1030', w: '#ffffff', c: '#9fe8ff', v: '#b48cff', p: '#ff9fd8' };
+    const RB = ['#ff2b2b', '#ff9a1f', '#ffe91f', '#3bd13b', '#2b8cff', '#8a3cff'];
+    const cx2 = cvs.getContext('2d');
+    function drawFlyer(x, y, k, t) {
+      const trailLen = 30;
+      for (let col = 0; col < trailLen; col++) {           // 무지개 꼬리 (뒤쪽 = 왼쪽)
+        const wy = Math.round(Math.sin(col * 0.55 + t * 8) * 1.5) * k;
+        const px = Math.round(x + 3 * k - (col + 1) * k);
+        for (let b = 0; b < 6; b++) { cx2.fillStyle = RB[b]; cx2.fillRect(px, Math.round(y + k + b * 2 * k + wy), k, 2 * k); }
+      }
+      rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = r[i]; if (c === '.') continue; cx2.fillStyle = pal[c]; cx2.fillRect(Math.round(x + i * k), Math.round(y + j * k), k, k); } });
+      for (let tt = 0; tt < 5; tt++) for (let yy = 0; yy < 7; yy++) {   // 흔들리는 촉수
+        const sway = Math.round(Math.sin(t * 7 + yy * 0.8 + tt) * 1);
+        cx2.fillStyle = (yy + tt) % 2 ? pal.p : pal.v;
+        cx2.fillRect(Math.round(x + (3 + tt * 2.5 + sway) * k), Math.round(y + (9 + yy) * k), k, k);
+      }
+    }
+    const flyers = [{ yf: 0.50, k: 2, sp: 38, off: 0 }, { yf: 0.22, k: 1, sp: 62, off: 90 }, { yf: 0.78, k: 1, sp: 50, off: 160 }];
+    const stars = Array.from({ length: 90 }, () => ({ x: Math.random() * cw, y: Math.random() * ch, s: Math.random() < 0.2 ? 2 : 1, ph: Math.random() * 6.28, sp: rnd(2, 6), dr: rnd(4, 18) }));
+    const T0 = performance.now();
+    (function frame() {
+      const t = (performance.now() - T0) / 1000;
+      cx2.fillStyle = '#000'; cx2.fillRect(0, 0, cw, ch);
+      stars.forEach((s) => {                                // 반짝이는 흰 픽셀 별
+        if (Math.sin(t * s.sp + s.ph) < -0.3) return;
+        const sx = Math.round(((s.x - t * s.dr) % cw + cw) % cw), sy = Math.round(s.y);
+        cx2.fillStyle = '#fff';
+        if (s.s === 2) { cx2.fillRect(sx - 1, sy, 3, 1); cx2.fillRect(sx, sy - 1, 1, 3); } else cx2.fillRect(sx, sy, 1, 1);
+      });
+      flyers.forEach((f) => {
+        const L = cw + 16 * f.k + 30 * f.k;
+        const x = ((t * f.sp + f.off) % L) - 16 * f.k;
+        const y = ch * f.yf - 8 * f.k + Math.sin(t * 2 + f.off) * 3 * f.k;
+        drawFlyer(x, y, f.k, t);
+      });
+      requestAnimationFrame(frame);
+    })();
+
+    // 8비트 루프 (오리지널 작곡: 사각파 리드 + 삼각파 베이스)
+    const lead = [523.25,659.25,783.99,659.25,880,783.99,659.25,523.25, 587.33,698.46,880,698.46,987.77,880,783.99,659.25,
+                  523.25,659.25,783.99,1046.5,987.77,880,783.99,659.25, 587.33,783.99,698.46,659.25,587.33,523.25,587.33,392];
+    const roots = [130.81, 146.83, 130.81, 98];
+    setTimeout(() => {
+      if (!ac || !master) return;
+      if (ac.state === 'suspended') ac.resume();
+      master.gain.cancelScheduledValues(ac.currentTime);
+      master.gain.setValueAtTime(0.5, ac.currentTime);
+      let step = 0;
+      setInterval(() => {
+        const i = step % 32;
+        tone(lead[i], 0.11, 'square', 0.035, 0);
+        if (i % 2 === 0) tone(roots[Math.floor(i / 8)] * (i % 4 === 2 ? 1.5 : 1), 0.18, 'triangle', 0.07, 0);
+        if (i % 2 === 1) tone(3200, 0.02, 'square', 0.012, 0);
+        step++;
+      }, 130);
+    }, 1800);
+  }
+
+  if (stage === 3) addTimeout(endSequence, climaxMs);
+  else addTimeout(normalEnd, 9500);
 }
 
 function triggerQuestionAlert() {
@@ -2183,41 +2602,86 @@ function triggerQuestionAlert() {
   alert(alerts[lang] || alerts.jp);
 }
 
-function spawnWindow(id, title, msg) {
-  const existing = document.getElementById(id);
-  if (existing) existing.remove();
+/* ===== 통합 팝업 생성기 ======================================================
+   kakera / batsu 방식: 화면 중앙에 뜨고, X 버튼은 팝업을 그냥 제거한다.
+   캐릭터별 색상·크기는 opts 로 넘긴다. (기존 3-인자 호출도 그대로 동작)
+   opts: width, bg, borderColor, headerBg, titleColor, textColor, shadow,
+         text(true=textContent), bold, closeSolid, scatter(연출용 랜덤 배치), onClose
+=========================================================================== */
+function spawnWindow(id, title, msg, opts) {
+  const given = opts || {};
+  const o = Object.assign({
+    width: 420, bg: '', borderColor: '#9d8ec7', headerBg: '#1c1730',
+    titleColor: '#ddd8e8', textColor: '', shadow: '', text: false,
+    bold: false, closeSolid: false, scatter: false, onClose: null
+  }, given);
+
+  if (id) {
+    const existing = document.getElementById(id);
+    if (existing) existing.remove();
+  }
 
   const popup = document.createElement('div');
-  popup.id = id;
+  if (id) popup.id = id;
   popup.className = 'err-popup';
-  popup.style.width = '420px';
+  popup.dataset.safe = 'true';
+  popup.style.width = o.width + 'px';
   popup.style.minWidth = '240px';
   popup.style.minHeight = '120px';
   popup.style.maxWidth = '92vw';
   popup.style.maxHeight = '85vh';
   popup.style.resize = 'both';
   popup.style.overflow = 'auto';
-  popup.style.borderColor = '#9d8ec7';
+  popup.style.borderColor = o.borderColor;
+  if (o.bg) popup.style.background = o.bg;
+  if (o.textColor) popup.style.color = o.textColor;
+  if (o.shadow) popup.style.boxShadow = o.shadow;
   popup.style.zIndex = ++topZIndex;
-  popup.style.left = Math.max(16, (window.innerWidth / 2) - 210) + 'px';
-  popup.style.top = Math.max(30, (window.innerHeight / 2) - 140) + 'px';
 
-  popup.innerHTML = `
-    <div class="err-header" style="background:#1c1730; color:#ddd8e8; border-bottom-color:#3c3259; cursor:move; user-select:none; position:sticky; top:0; z-index:2;">
-      <span>${title}</span>
-      <button class="err-close" onclick="this.parentElement.parentElement.remove()">X</button>
-    </div>
-    <div class="err-body" style="white-space: pre-wrap; word-break: keep-all; overflow-wrap: break-word; line-height: 1.65; font-size: 13px;">${msg}</div>
-  `;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const w0 = Math.min(o.width, vw * 0.92);
+  if (o.scatter) {
+    popup.style.left = Math.max(6, Math.floor(Math.random() * Math.max(10, vw - w0 - 12)) + 6) + 'px';
+    popup.style.top = Math.max(6, Math.floor(Math.random() * Math.max(10, vh - 150))) + 'px';
+  } else {
+    popup.style.left = Math.max(16, (vw - w0) / 2) + 'px';
+    popup.style.top = Math.max(30, (vh / 2) - 140) + 'px';
+  }
 
-// ウィンドウリサイズに連動したテキストサイズの自動スケーリング
-  const bodyEl = popup.querySelector('.err-body');
-  const headerEl = popup.querySelector('.err-header');
+  const headerEl = document.createElement('div');
+  headerEl.className = 'err-header';
+  headerEl.style.cssText = 'background:' + o.headerBg + '; color:' + o.titleColor + '; border-bottom-color:' + o.borderColor + '; cursor:move; user-select:none; position:sticky; top:0; z-index:2;';
+  const titleEl = document.createElement('span');
+  titleEl.textContent = title;
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'err-close';
+  closeBtn.textContent = 'X';
+  if (given.borderColor) {
+    closeBtn.style.borderColor = o.borderColor;
+    if (o.closeSolid) { closeBtn.style.background = o.borderColor; closeBtn.style.color = '#0b0912'; }
+    else if (o.textColor) closeBtn.style.color = o.textColor;
+  }
+  closeBtn.addEventListener('click', () => {
+    popup.remove();
+    if (typeof o.onClose === 'function') o.onClose();
+  });
+  headerEl.appendChild(titleEl);
+  headerEl.appendChild(closeBtn);
+
+  const bodyEl = document.createElement('div');
+  bodyEl.className = 'err-body';
+  bodyEl.style.cssText = 'white-space: pre-wrap; word-break: keep-all; overflow-wrap: break-word; line-height: 1.65; font-size: 13px;' + (o.bold ? ' font-weight:bold;' : '');
+  if (o.textColor) bodyEl.style.color = o.textColor;
+  if (o.text) bodyEl.textContent = msg; else bodyEl.innerHTML = msg;
+
+  popup.appendChild(headerEl);
+  popup.appendChild(bodyEl);
+
+  // ウィンドウリサイズに連動したテキストサイズの自動スケーリング
   if (window.ResizeObserver) {
     const ro = new ResizeObserver(() => {
       const w = popup.offsetWidth;
-      const scaleFont = Math.max(11, Math.min(24, Math.round(w * 0.032)));
-      bodyEl.style.fontSize = scaleFont + 'px';
+      bodyEl.style.fontSize = Math.max(11, Math.min(24, Math.round(w * 0.032))) + 'px';
       headerEl.style.fontSize = Math.max(11, Math.min(18, Math.round(w * 0.028))) + 'px';
     });
     ro.observe(popup);
@@ -2226,13 +2690,12 @@ function spawnWindow(id, title, msg) {
   popup.addEventListener('mousedown', () => { popup.style.zIndex = ++topZIndex; });
   headerEl.addEventListener('mousedown', (e) => {
     if (e.target.tagName === 'BUTTON') return;
-    let shiftX = e.clientX - popup.getBoundingClientRect().left;
-    let shiftY = e.clientY - popup.getBoundingClientRect().top;
-    const baseWidth = popup.offsetWidth || 380;
+    const shiftX = e.clientX - popup.getBoundingClientRect().left;
+    const shiftY = e.clientY - popup.getBoundingClientRect().top;
+    const baseWidth = popup.offsetWidth || o.width;
     function onMouseMove(ev) {
       const rawLeft = ev.clientX - shiftX;
       const rawTop = ev.clientY - shiftY;
-
       if (rawLeft < 10) {
         popup.style.left = '10px';
         popup.style.width = Math.max(160, baseWidth + (rawLeft - 10)) + 'px';
@@ -2243,7 +2706,6 @@ function spawnWindow(id, title, msg) {
         popup.style.left = rawLeft + 'px';
         popup.style.width = baseWidth + 'px';
       }
-
       popup.style.top = Math.max(10, Math.min(window.innerHeight - 60, rawTop)) + 'px';
     }
     document.addEventListener('mousemove', onMouseMove);
@@ -2254,6 +2716,7 @@ function spawnWindow(id, title, msg) {
   });
 
   document.body.appendChild(popup);
+  return popup;
 }
 
 function clickAbyssEgg(el) {
@@ -2885,9 +3348,7 @@ window.addEventListener('DOMContentLoaded', () => {
             popup.id = 'ctrl-s-block-popup';
             popup.style.cssText = `
                 position: fixed;
-                top: 40%;
-                left: 38%;
-                width: 410px;
+                top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 205px)); width: 410px; max-width: 92vw;
                 background: #0d0e17;
                 border: 1px solid #ef4444;
                 box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
@@ -2970,9 +3431,7 @@ window.addEventListener('DOMContentLoaded', () => {
         popup.dataset.safe = 'true';
         popup.style.cssText = `
             position: fixed;
-            top: ${top};
-            left: ${left};
-            width: 420px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 210px)); width: 420px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid ${borderColor};
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.88);
@@ -3131,9 +3590,7 @@ window.addEventListener('DOMContentLoaded', () => {
         popup.dataset.safe = 'true';
         popup.style.cssText = `
             position: fixed;
-            top: ${top};
-            left: ${left};
-            width: 420px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 210px)); width: 420px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid ${borderColor};
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.88);
@@ -3356,9 +3813,9 @@ window.addEventListener('DOMContentLoaded', () => {
     };
 
     const banMessages = {
-        kr: '「압수됐다고 했는데 뭘 자꾸 누르세요 ㅡㅡ\n운세 기능 영구 정지합니다. F5 누르기 전까진 안 열립니다 — ea0c4734」',
-        jp: '「没収したって言ってるのに何で何度も押すんですか…\n占い機能は永久停止します。F5を押すまで二度と開きません — ea0c4734」',
-        en: '「I literally said it was confiscated, why do you keep clicking it?\nFortune system permanently suspended until you hit F5 — ea0c4734」'
+        kr: '「압수됐다고 했는데 뭘 자꾸 누르세요. \n운세 기능 영구 정지합니다. 내일 되기 전까진 안 열립니다 — ea0c4734」',
+        jp: '「没収したって言ってるのに何で何度も押すんですか.\n占い機能は永久停止します。明日になるまで二度と開きません — ea0c4734」',
+        en: '「I literally said it was confiscated, why do you keep clicking it?\nFortune system permanently until tomorrow — ea0c4734」'
     };
 
     function openFortuneBox() {
@@ -3387,9 +3844,7 @@ window.addEventListener('DOMContentLoaded', () => {
         popup.dataset.safe = 'true';
         popup.style.cssText = `
             position: fixed;
-            top: 32%;
-            left: 36%;
-            width: 420px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 210px)); width: 420px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid ${accent};
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
@@ -3512,9 +3967,7 @@ window.addEventListener('DOMContentLoaded', () => {
         popup.dataset.safe = 'true';
         popup.style.cssText = `
             position: fixed;
-            top: ${top};
-            left: ${left};
-            width: 410px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 205px)); width: 410px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid ${borderColor};
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.88);
@@ -3602,7 +4055,7 @@ window.addEventListener('DOMContentLoaded', () => {
         const lang = getLang();
 
         const pasteMsgs = {
-            kr: '「어디서 뭘 복사해 오셨길래 여기다 붙여넣기를 하세요? ㅡㅡ\n이상한 거 집어넣지 마세요 — ea0c4734」',
+            kr: '「어디서 뭘 복사해 오셨길래 여기다 붙여넣기를 하세요? ㅡㅡ\n이상한 거 집어넣지 마시죠 — ea0c4734」',
             jp: '「どこから何をコピーしてきたんですか、こんな所に貼り付けないでください ㅡㅡ\n変なものを入れないでくださいね — ea0c4734」',
             en: '「Where did you copy that from, and why are you pasting it here? ㅡㅡ\nKeep your weird stuff out of my archive — ea0c4734」'
         };
@@ -3741,14 +4194,14 @@ window.addEventListener('DOMContentLoaded', () => {
             xmas: {
                 title: '🎄 XMAS_0x0.exe',
                 accent: '#34d399',
-                kr: '【해월 우미나】 : 「메리 크리스마스! 오늘 밤엔 빈 깡통에 산타 할아버지가 선물을 넣어줄까요~?」\n【ea0c4734】 : 「크리스마스 이브에 혼자 UTAU 사이트 들어오신 걸 진심으로 환영합니다 ㅋ」',
+                kr: '【쿠라게 우미나】 : 「메리 크리스마스! 오늘 밤엔 빈 깡통에 산타 할아버지가 선물을 넣어줄까요~?」\n【ea0c4734】 : 「크리스마스 이브에 혼자 UTAU 사이트 들어오신 걸 진심으로 환영합니다 ㅋ」',
                 jp: '【海月 ウミナ】 : 「メリークリスマス！今夜は空き缶にサンタさんがプレゼントを入れてくれるかな〜？」\n【ea0c4734】 : 「クリスマスイブに一人でUTAUサイトを見に来たことを心より歓迎しますｗ」',
                 en: '【Kurage Umina】 : "Merry Christmas! Will Santa put a present inside my empty can tonight~?"\n【ea0c4734】 : "Warmest welcome to everyone browsing a UTAU site alone on Christmas Eve lol"'
             },
             newyear: {
                 title: '🎍 HAPPY_NEW_YEAR.exe',
                 accent: '#fbbf24',
-                kr: '【해월 우미나】 : 「새해 복 많이 받으세요! 올해도 둥실둥실 잘 부탁드립니다~」\n【카케라】 : 「새해에도 무단 반출은 삼가 주시기 바랍니다.」\n【ea0c4734】 : 「해가 바뀌어도 이 사이트는 여전히 18만 자 수제 아카이브입니다 ㅋ」',
+                kr: '【쿠라게 우미나】 : 「새해 복 많이 받으세요! 올해도 둥실둥실 잘 부탁드립니다~」\n【카케라】 : 「새해에도 무단 반출은 삼가 주시기 바랍니다.」\n【ea0c4734】 : 「해가 바뀌어도 이 사이트는 여전히 18만 자 수제 아카이브입니다 ㅋ」',
                 jp: '【海月 ウミナ】 : 「あけましておめでとうございます！今年もぷかぷかよろしくお願いします〜」\n【カケラ】 : 「新年も無断転載はご遠慮いただけますと幸いです。」\n【ea0c4734】 : 「年が明けてもこのサイトは相変わらず18万文字の手作りアーカイブですｗ」',
                 en: '【Kurage Umina】 : "Happy New Year! Please keep floating along with me this year too~"\n【Kakera】 : "Please continue to refrain from unauthorized redistribution in the new year."\n【ea0c4734】 : "New year, same 180k-character handcrafted archive lol"'
             }
@@ -3760,9 +4213,7 @@ window.addEventListener('DOMContentLoaded', () => {
         popup.id = 'season-greeting-popup';
         popup.style.cssText = `
             position: fixed;
-            top: 30%;
-            left: 34%;
-            width: 440px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 220px)); width: 440px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid ${data.accent};
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
@@ -3968,9 +4419,7 @@ window.addEventListener('DOMContentLoaded', () => {
         popup.id = id;
         popup.style.cssText = `
             position: fixed;
-            top: ${top};
-            left: ${left};
-            width: 420px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 210px)); width: 420px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid ${borderColor};
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
@@ -4123,9 +4572,7 @@ window.addEventListener('DOMContentLoaded', () => {
         popup.id = id;
         popup.style.cssText = `
             position: fixed;
-            top: ${top};
-            left: ${left};
-            width: 445px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 222px)); width: 445px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid ${borderColor};
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
@@ -4302,9 +4749,7 @@ window.addEventListener('DOMContentLoaded', () => {
         popup.id = 'ea-tsun-popup';
         popup.style.cssText = `
             position: fixed;
-            top: 36%;
-            left: 34%;
-            width: 455px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 227px)); width: 455px; max-width: 92vw;
             background: #0f0d17;
             border: 1px solid #fb7185;
             box-shadow: 0 12px 32px rgba(251, 113, 133, 0.25);
@@ -4394,9 +4839,7 @@ window.addEventListener('DOMContentLoaded', () => {
         popup.id = id;
         popup.style.cssText = `
             position: fixed;
-            top: ${top};
-            left: ${left};
-            width: 440px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 220px)); width: 440px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid ${borderColor};
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
@@ -4596,9 +5039,7 @@ window.addEventListener('DOMContentLoaded', () => {
         popup.id = id;
         popup.style.cssText = `
             position: fixed;
-            top: ${top};
-            left: ${left};
-            width: 440px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 220px)); width: 440px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid ${borderColor};
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
@@ -4825,7 +5266,7 @@ if (document.getElementById('rhythm-modal-backdrop') && document.getElementById(
         popup.id = 'mobile-landscape-popup';
         popup.style.cssText = `
             position: fixed;
-            top: 25%;
+            top: max(30px, calc(50vh - 140px));
             left: 50%;
             transform: translateX(-50%);
             width: 88vw;
@@ -4941,9 +5382,7 @@ const drunkPool = {
         popup.id = 'ea-drunk-popup';
         popup.style.cssText = `
             position: fixed;
-            top: 35%;
-            left: 34%;
-            width: 460px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 230px)); width: 460px; max-width: 92vw;
             background: #141018;
             border: 1px solid #c084fc;
             box-shadow: 0 12px 32px rgba(192, 132, 252, 0.25);
@@ -5037,9 +5476,7 @@ const drunkPool = {
         popup.id = id;
         popup.style.cssText = `
             position: fixed;
-            top: ${top};
-            left: ${left};
-            width: 440px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 220px)); width: 440px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid ${borderColor};
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
@@ -5223,9 +5660,7 @@ const drunkPool = {
         popup.id = id;
         popup.style.cssText = `
             position: fixed;
-            top: ${top};
-            left: ${left};
-            width: 455px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 227px)); width: 455px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid ${borderColor};
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
@@ -5354,7 +5789,7 @@ const drunkPool = {
     // 　空のままならバッジは非表示（以前のように永遠に [OFFLINE] と出ることはありません）。
     // 　GoatCounter側の設定「Allow adding visitor counts on your website」をONにしてください。
     // 　GitHub Pagesでもそのまま動作します（静的ページ内のfetchのみで完結）。
-    const GOATCOUNTER_CODE ="ea0c4734'';
+    const GOATCOUNTER_CODE = 'ea0c4734';
 
     if (!GOATCOUNTER_CODE) return;
 
@@ -5415,9 +5850,7 @@ const drunkPool = {
         popup.id = 'ea-hair-popup';
         popup.style.cssText = `
             position: fixed;
-            top: 35%;
-            left: 34%;
-            width: 465px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 232px)); width: 465px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid #94a3b8;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
@@ -5511,9 +5944,7 @@ const drunkPool = {
         popup.id = id;
         popup.style.cssText = `
             position: fixed;
-            top: ${top};
-            left: ${left};
-            width: 465px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 232px)); width: 465px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid ${borderColor};
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.92);
@@ -5694,9 +6125,7 @@ const awayTitles = [
         popup.id = 'random-secret-audio-popup';
         popup.style.cssText = `
             position: fixed;
-            top: 35%;
-            left: 34%;
-            width: 465px;
+            top: max(30px, calc(50vh - 140px)); left: max(16px, calc(50vw - 232px)); width: 465px; max-width: 92vw;
             background: #0d0e17;
             border: 1px solid #38bdf8;
             box-shadow: 0 12px 32px rgba(56, 189, 248, 0.25);
